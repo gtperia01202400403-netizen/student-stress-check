@@ -8,12 +8,12 @@ def apply_botanical_theme(enable_particles: bool = True):
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
-        /* Calm alabaster background */
+        /* Calm warm alabaster background */
         .stApp {
             background-color: #F6F9F7;
             background-image:
-                radial-gradient(circle at 12% 15%, rgba(216, 243, 220, 0.45) 0%, transparent 45%),
-                radial-gradient(circle at 88% 82%, rgba(251, 207, 232, 0.25) 0%, transparent 42%);
+                radial-gradient(circle at 12% 15%, rgba(216, 243, 220, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(251, 207, 232, 0.30) 0%, transparent 42%);
             color: #1B2A24;
             font-family: 'Inter', sans-serif;
         }
@@ -24,18 +24,18 @@ def apply_botanical_theme(enable_particles: bool = True):
             border-right: 1px solid #DCE6DF;
         }
 
-        /* Hero banner with blooming tree */
+        /* Hero banner with blooming blossom tree */
         .botanical-hero {
             background: linear-gradient(135deg, #FFFFFF 0%, #E9F5EE 100%);
             border: 1px solid #DCE6DF;
-            border-radius: 16px;
-            padding: 1.4rem 1.6rem;
+            border-radius: 18px;
+            padding: 1.5rem 1.75rem;
             margin-bottom: 1.25rem;
-            box-shadow: 0 6px 20px rgba(27, 67, 50, 0.05);
+            box-shadow: 0 8px 24px rgba(27, 67, 50, 0.06);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1.25rem;
+            gap: 1.5rem;
         }
 
         .botanical-kicker {
@@ -52,7 +52,7 @@ def apply_botanical_theme(enable_particles: bool = True):
             background-color: #FFFFFF;
             border: 1px solid #DCE6DF;
             border-radius: 14px;
-            padding: 1.2rem 1.35rem;
+            padding: 1.25rem 1.4rem;
             margin-bottom: 1rem;
             box-shadow: 0 4px 14px rgba(27, 42, 36, 0.04);
         }
@@ -109,16 +109,15 @@ def apply_botanical_theme(enable_particles: bool = True):
     )
 
     if enable_particles:
-        # Injects drifting pink blossom petals & sage leaves into the parent Streamlit window
         components.html(
             """
             <script>
             (function() {
                 const parentDoc = window.parent.document;
-                const existing = parentDoc.getElementById('botanical-particle-canvas');
-                if (existing) existing.remove();
+                let canvas = parentDoc.getElementById('botanical-particle-canvas');
+                if (canvas) return;
 
-                const canvas = parentDoc.createElement('canvas');
+                canvas = parentDoc.createElement('canvas');
                 canvas.id = 'botanical-particle-canvas';
                 canvas.style.position = 'fixed';
                 canvas.style.top = '0';
@@ -126,7 +125,7 @@ def apply_botanical_theme(enable_particles: bool = True):
                 canvas.style.width = '100vw';
                 canvas.style.height = '100vh';
                 canvas.style.pointerEvents = 'none';
-                canvas.style.zIndex = '0';
+                canvas.style.zIndex = '9999';
                 parentDoc.body.appendChild(canvas);
 
                 const ctx = canvas.getContext('2d');
@@ -139,14 +138,14 @@ def apply_botanical_theme(enable_particles: bool = True):
                 });
 
                 const colors = ['#F9A8D4', '#FBCFE8', '#95D5B2', '#74C69D', '#F472B6'];
-                const particles = Array.from({ length: 28 }, () => ({
+                const particles = Array.from({ length: 32 }, () => ({
                     x: Math.random() * w,
                     y: Math.random() * h,
-                    r: 3.5 + Math.random() * 4.5,
+                    r: 4 + Math.random() * 4.5,
                     vx: 0.25 + Math.random() * 0.45,
                     vy: 0.35 + Math.random() * 0.55,
                     angle: Math.random() * Math.PI * 2,
-                    spin: (Math.random() - 0.5) * 0.02,
+                    spin: (Math.random() - 0.5) * 0.025,
                     color: colors[Math.floor(Math.random() * colors.length)],
                     isPetal: Math.random() > 0.35
                 }));
@@ -155,7 +154,7 @@ def apply_botanical_theme(enable_particles: bool = True):
                     if (!parentDoc.getElementById('botanical-particle-canvas')) return;
                     ctx.clearRect(0, 0, w, h);
                     for (const p of particles) {
-                        p.x += p.vx + Math.sin(p.angle) * 0.25;
+                        p.x += p.vx + Math.sin(p.angle) * 0.3;
                         p.y += p.vy;
                         p.angle += p.spin;
 
@@ -165,13 +164,13 @@ def apply_botanical_theme(enable_particles: bool = True):
                         ctx.save();
                         ctx.translate(p.x, p.y);
                         ctx.rotate(p.angle);
-                        ctx.globalAlpha = 0.55;
+                        ctx.globalAlpha = 0.65;
                         ctx.fillStyle = p.color;
                         ctx.beginPath();
                         if (p.isPetal) {
-                            ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.75, 0, 0, Math.PI * 2);
+                            ctx.ellipse(0, 0, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
                         } else {
-                            ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.55, 0.4, 0, Math.PI * 2);
+                            ctx.ellipse(0, 0, p.r * 1.55, p.r * 0.55, 0.4, 0, Math.PI * 2);
                         }
                         ctx.fill();
                         ctx.restore();
@@ -198,57 +197,60 @@ def apply_botanical_theme(enable_particles: bool = True):
         )
 
 
-def render_blooming_tree_hero(n_respondents: int):
+def render_blooming_tree_hero(title: str, subtitle: str, kicker: str = "🌿 University Wellness & Psychometric Observatory"):
     tree_svg = """
-    <svg width="135" height="135" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Ground fallen petals -->
-      <ellipse cx="100" cy="184" rx="68" ry="6" fill="#D8F3DC"/>
-      <circle cx="62" cy="183" r="2.5" fill="#F472B6"/>
-      <circle cx="78" cy="185" r="2.2" fill="#52B788"/>
-      <circle cx="122" cy="184" r="2.6" fill="#F9A8D4"/>
-      <circle cx="138" cy="182" r="2.2" fill="#74C69D"/>
-      <!-- Trunk & branches -->
-      <path d="M94 184 C95 150, 96 125, 92 98 L72 78 M98 112 L124 82 M100 184 C101 148, 103 122, 106 96"
-            stroke="#5C4033" stroke-width="8" stroke-linecap="round"/>
-      <path d="M92 98 L68 72 M103 102 L130 76 M99 90 L98 62"
-            stroke="#5C4033" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Layered sage & emerald canopy -->
-      <circle cx="100" cy="72" r="52" fill="#40916C"/>
-      <circle cx="68" cy="84" r="34" fill="#52B788"/>
-      <circle cx="132" cy="84" r="34" fill="#52B788"/>
-      <circle cx="84" cy="54" r="32" fill="#74C69D"/>
-      <circle cx="118" cy="56" r="30" fill="#74C69D"/>
-      <circle cx="100" cy="78" r="36" fill="#95D5B2" fill-opacity="0.55"/>
-      <!-- Pink blossoms on canopy -->
-      <circle cx="72" cy="66" r="4" fill="#FBCFE8"/><circle cx="72" cy="66" r="1.5" fill="#EC4899"/>
-      <circle cx="96" cy="44" r="4.5" fill="#FBCFE8"/><circle cx="96" cy="44" r="1.6" fill="#EC4899"/>
-      <circle cx="124" cy="62" r="4" fill="#FBCFE8"/><circle cx="124" cy="62" r="1.5" fill="#EC4899"/>
-      <circle cx="60" cy="90" r="3.8" fill="#FBCFE8"/><circle cx="60" cy="90" r="1.4" fill="#EC4899"/>
-      <circle cx="112" cy="84" r="4.2" fill="#FBCFE8"/><circle cx="112" cy="84" r="1.5" fill="#EC4899"/>
-      <circle cx="138" cy="88" r="3.8" fill="#FBCFE8"/><circle cx="138" cy="88" r="1.4" fill="#EC4899"/>
-      <circle cx="88" cy="78" r="4" fill="#FBCFE8"/><circle cx="88" cy="78" r="1.5" fill="#EC4899"/>
-      <!-- Drifting blossom petals -->
-      <ellipse cx="42" cy="122" rx="3.5" ry="2" transform="rotate(-25 42 122)" fill="#F9A8D4"/>
-      <ellipse cx="156" cy="118" rx="3.5" ry="2" transform="rotate(30 156 118)" fill="#F9A8D4"/>
-      <ellipse cx="148" cy="144" rx="3" ry="1.8" transform="rotate(-15 148 144)" fill="#74C69D"/>
-      <ellipse cx="52" cy="148" rx="3" ry="1.8" transform="rotate(20 52 148)" fill="#95D5B2"/>
+    <svg width="165" height="165" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Ground shadow & fallen blossoms -->
+      <ellipse cx="110" cy="202" rx="82" ry="7" fill="#D8F3DC"/>
+      <circle cx="58" cy="201" r="3" fill="#F472B6"/>
+      <circle cx="76" cy="203" r="2.5" fill="#52B788"/>
+      <circle cx="92" cy="200" r="2.8" fill="#F9A8D4"/>
+      <circle cx="128" cy="202" r="3" fill="#F9A8D4"/>
+      <circle cx="146" cy="200" r="2.5" fill="#74C69D"/>
+      <circle cx="162" cy="203" r="2.8" fill="#F472B6"/>
+
+      <!-- Trunk & spreading branches -->
+      <path d="M103 202 C104 162, 105 135, 100 105 L74 82 M108 122 L140 86 M111 202 C112 160, 114 132, 118 103"
+            stroke="#5C4033" stroke-width="10" stroke-linecap="round"/>
+      <path d="M100 105 L68 74 M114 110 L148 78 M109 98 L108 62 M86 92 L62 96 M128 94 L156 96"
+            stroke="#5C4033" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Full layered sage & emerald canopy -->
+      <circle cx="110" cy="78" r="62" fill="#2D6A4F"/>
+      <circle cx="70" cy="92" r="40" fill="#40916C"/>
+      <circle cx="150" cy="92" r="40" fill="#40916C"/>
+      <circle cx="90" cy="54" r="38" fill="#52B788"/>
+      <circle cx="132" cy="56" r="36" fill="#52B788"/>
+      <circle cx="110" cy="84" r="44" fill="#74C69D" fill-opacity="0.65"/>
+      <circle cx="82" cy="76" r="28" fill="#95D5B2" fill-opacity="0.5"/>
+      <circle cx="138" cy="78" r="28" fill="#95D5B2" fill-opacity="0.5"/>
+
+      <!-- Pink blossoms across canopy -->
+      <g fill="#FBCFE8">
+        <circle cx="74" cy="68" r="5"/><circle cx="104" cy="42" r="5.5"/><circle cx="138" cy="64" r="5"/>
+        <circle cx="58" cy="98" r="4.8"/><circle cx="122" cy="92" r="5.2"/><circle cx="156" cy="96" r="4.8"/>
+        <circle cx="94" cy="82" r="5"/><circle cx="116" cy="66" r="4.5"/><circle cx="82" cy="108" r="4.5"/>
+        <circle cx="142" cy="108" r="4.5"/><circle cx="108" cy="104" r="4.5"/><circle cx="126" cy="44" r="4.5"/>
+      </g>
+      <g fill="#EC4899">
+        <circle cx="74" cy="68" r="1.8"/><circle cx="104" cy="42" r="2"/><circle cx="138" cy="64" r="1.8"/>
+        <circle cx="58" cy="98" r="1.7"/><circle cx="122" cy="92" r="1.9"/><circle cx="156" cy="96" r="1.7"/>
+        <circle cx="94" cy="82" r="1.8"/><circle cx="116" cy="66" r="1.6"/><circle cx="82" cy="108" r="1.6"/>
+        <circle cx="142" cy="108" r="1.6"/><circle cx="108" cy="104" r="1.6"/><circle cx="126" cy="44" r="1.6"/>
+      </g>
+
+      <!-- Drifting petals & leaves around tree -->
+      <ellipse cx="36" cy="132" rx="4.5" ry="2.5" transform="rotate(-25 36 132)" fill="#F9A8D4"/>
+      <ellipse cx="182" cy="126" rx="4.5" ry="2.5" transform="rotate(30 182 126)" fill="#F9A8D4"/>
+      <ellipse cx="172" cy="158" rx="4" ry="2.2" transform="rotate(-15 172 158)" fill="#74C69D"/>
+      <ellipse cx="46" cy="164" rx="4" ry="2.2" transform="rotate(20 46 164)" fill="#95D5B2"/>
+      <ellipse cx="156" cy="176" rx="3.8" ry="2" transform="rotate(35 156 176)" fill="#FBCFE8"/>
+      <ellipse cx="64" cy="180" rx="3.8" ry="2" transform="rotate(-30 64 180)" fill="#F9A8D4"/>
     </svg>
     """
     st.markdown(
         f"""
         <div class="botanical-hero">
             <div>
-                <div class="botanical-kicker">🌿 University Wellness & Psychometric Observatory</div>
-                <h1 style="margin:0 0 0.35rem 0; font-family:'Plus Jakarta Sans',sans-serif; font-size:2rem; color:#1B4332;">
-                    Student Stress Check
-                </h1>
-                <p style="margin:0; font-size:0.95rem; color:#52665D; line-height:1.55;">
-                    Reflect on how university life is affecting you and compare your profile with
-                    <strong>{n_respondents} surveyed university students</strong> in a calm, private workspace.
-                </p>
-            </div>
-            <div style="flex-shrink:0;">{tree_svg}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+                <div class="botanical-kicker">{kicker}</div>
+                <h1 style="margin:0 0 0.4rem 0; font-family:'Plus Jakarta Sans',sans-serif;
