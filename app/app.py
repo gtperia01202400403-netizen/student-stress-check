@@ -1,4 +1,4 @@
-"""Student Stress Check: Cognitive Labs 4D Telemetry & Self-Assessment.
+"""Student Stress Check: calm botanical self-assessment & cohort comparison.
 Not a diagnosis.
 
 Run from the project root:  streamlit run app/app.py
@@ -7,24 +7,21 @@ import json
 import sys
 from pathlib import Path
 
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src.scoring import load_reference, score_answers  # noqa: E402
-from src.ui_theme import apply_cognitive_4d_theme, render_4d_state_radar  # noqa: E402
+from src.ui_theme import apply_botanical_theme, render_blooming_tree_hero  # noqa: E402
 
 st.set_page_config(
-    page_title="Student Stress Check // Cognitive Labs",
-    page_icon="💠",
-    layout="centered",
+    page_title="Student Stress Check",
+    page_icon="🌿",
+    layout="wide",
 )
-apply_cognitive_4d_theme()
 
 CHOICES = ["Never", "Rarely", "Sometimes", "Often", "Always"]
 
-# Wording follows the survey questionnaire (Mendeley Data, DOI 10.17632/428whwsk6c.2).
 QUESTIONS = [
     "I feel nervous before or during exams.",
     "I find it difficult to fall asleep because of thinking about studying or examinations.",
@@ -43,29 +40,24 @@ QUESTIONS = [
     "I experience insomnia or difficulty sleeping due to persistent thoughts about university matters.",
 ]
 
-AREA_META = {
-    "exam_sleep": ("DIMENSION α // EXAMS & CIRCADIAN LATENCY", "Exams & sleep"),
-    "study_difficulty": ("DIMENSION β // COGNITIVE LOAD & STUDYING", "Studying"),
-    "financial": ("DIMENSION γ // FINANCIAL PRESSURE VECTOR", "Money"),
-    "social": ("DIMENSION δ // SOCIAL & CAMPUS INTEGRATION", "Friends & campus life"),
+AREA_TITLES = {
+    "exam_sleep": "📚 Exams & Sleep",
+    "study_difficulty": "🧠 Academic Workload & Focus",
+    "financial": "🌱 Financial Well-Being",
+    "social": "🤝 Campus & Social Connection",
 }
+AREA_NAMES = {k: v.split(" ", 1)[1] for k, v in AREA_TITLES.items()}
 
-CLUSTER_LABELS = {
-    "Lower": "Cluster 1 // Resilient Baseline & Balanced Load",
-    "Moderate": "Cluster 2 // High Academic & Circadian Activation",
-    "Higher": "Cluster 3 // Compounded Multi-Axial Stress Elevation",
+GROUP_COLORS = {
+    "Lower": "#2D6A4F",
+    "Moderate": "#D97706",
+    "Higher": "#C84B31",
 }
 
 GROUP_TEXT = {
-    "Lower": "State vector aligns with students exhibiting low stress activation across all four psychometric axes.",
-    "Moderate": "State vector aligns with students whose load concentrates in exams, circadian sleep latency, and study demand.",
-    "Higher": "State vector aligns with students experiencing compounded elevation across academic, financial, and social axes.",
-}
-
-MICRO_PROTOCOLS = {
-    "Lower": "Maintain current sleep-onset anchors and structured study intervals. Periodic check-ins keep baseline resilience steady during peak exam weeks.",
-    "Moderate": "Institute a 20-minute wind-down buffer 45 minutes prior to intended sleep onset, and partition problem sets into 90-minute focused blocks with explicit recovery breaks.",
-    "Higher": "Prioritize immediate decompression: connect with campus guidance services, offload non-essential commitments this week, and share your current load with a trusted peer or mentor.",
+    "Lower": "Your responses align with students reporting **low, balanced stress** across all four university dimensions.",
+    "Moderate": "Your responses align with students whose stress concentrates around **exams, sleep, and coursework**, while financial and social strain remain lower.",
+    "Higher": "Your responses align with students experiencing **elevated stress across studying, finances, and campus life**, beyond exam periods alone.",
 }
 
 
@@ -97,7 +89,7 @@ def level_words(percentile: int) -> str:
 
 
 def area_chart(result: dict) -> go.Figure:
-    names = [AREA_META[d][1] for d in result["dimensions"]]
+    names = [AREA_NAMES[d] for d in result["dimensions"]]
     you = [v["score"] for v in result["dimensions"].values()]
     avg = [v["cohort_mean"] for v in result["dimensions"].values()]
 
@@ -106,14 +98,11 @@ def area_chart(result: dict) -> go.Figure:
         y=names,
         x=you,
         orientation="h",
-        name="Your Vector",
-        marker=dict(
-            color="rgba(56, 189, 248, 0.78)",
-            line=dict(color="#38BDF8", width=1.5),
-        ),
-        text=[f"{s:.2f}" for s in you],
+        name="Your Score",
+        marker_color="#2D6A4F",
+        text=[f"{s:.1f}" for s in you],
         textposition="inside",
-        textfont=dict(family="JetBrains Mono", color="#0B101B", size=12),
+        textfont=dict(color="#FFFFFF", size=12),
     )
     fig.add_trace(
         go.Scatter(
@@ -121,227 +110,146 @@ def area_chart(result: dict) -> go.Figure:
             x=avg,
             mode="markers",
             name="Cohort Mean",
-            marker=dict(symbol="line-ns", size=28, line=dict(width=3.5, color="#F59E0B")),
+            marker=dict(symbol="line-ns", size=28, line=dict(width=4, color="#D97706")),
         )
     )
     fig.update_xaxes(
         range=[1, 5],
         tickvals=[1, 2, 3, 4, 5],
         ticktext=CHOICES,
-        gridcolor="rgba(148, 163, 184, 0.14)",
-        tickfont=dict(family="JetBrains Mono", size=11, color="#94A3B8"),
+        gridcolor="#E5ECE8",
+        tickfont=dict(color="#52665D", size=11),
     )
-    fig.update_yaxes(
-        autorange="reversed",
-        tickfont=dict(family="Inter", size=12, color="#E2E8F0"),
-    )
+    fig.update_yaxes(autorange="reversed", tickfont=dict(color="#1B2A24", size=12))
     fig.update_layout(
         height=300,
-        bargap=0.38,
+        bargap=0.36,
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(11, 16, 27, 0.55)",
-        margin=dict(l=10, r=15, t=15, b=35),
-        legend=dict(
-            orientation="h",
-            y=-0.22,
-            font=dict(family="JetBrains Mono", size=11, color="#CBD5E1"),
-        ),
+        plot_bgcolor="#FFFFFF",
+        margin=dict(l=10, r=10, t=10, b=35),
+        legend=dict(orientation="h", y=-0.22, font=dict(color="#1B2A24")),
     )
     return fig
 
 
-# --- Header Block matching Figma Cognitive Labs Telemetry ---
+# Top utility bar with particle toggle
+top_left, top_right = st.columns([4, 1])
+with top_right:
+    particles_on = st.toggle("🌸 Blossom Particles", value=True)
+
+apply_botanical_theme(enable_particles=particles_on)
+render_blooming_tree_hero(ref["n_respondents"])
+
+# Sample profile & reset controls
+st.markdown("**Explore a sample student profile or reset your responses:**")
+b1, b2, b3, b4 = st.columns(4)
+b1.button("🌿 Low Stress Sample", on_click=fill_example, args=("Lower",), use_container_width=True)
+b2.button("🍂 Moderate Sample", on_click=fill_example, args=("Moderate",), use_container_width=True)
+b3.button("🌺 Higher Stress Sample", on_click=fill_example, args=("Higher",), use_container_width=True)
+b4.button("↺ Clear Responses", on_click=clear_answers, use_container_width=True)
+
 answers = [st.session_state.get(k) for k in ITEM_KEYS]
 answered = sum(a is not None for a in answers)
-pct_calibrated = int((answered / 15) * 100)
+st.progress(answered / 15, text=f"{answered} of 15 Questions Answered")
 
-st.markdown(
-    f"""
-    <div class="lab-kicker">STUDENT STRESS CHECK // COGNITIVE LABS</div>
-    <h1 style="margin-top:0; margin-bottom:0.35rem; font-size:2.1rem; font-weight:700;">
-        Assessment <span class="live-badge">LIVE SYNC</span>
-    </h1>
-    <div style="font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:#94A3B8; margin-bottom:0.75rem;">
-        BATTERY v4.2 // N={ref['n_respondents']} COHORT &nbsp;•&nbsp;
-        Session Progress: <span style="color:#38BDF8;">{answered} / 15 Metrics Calibrated ({pct_calibrated}%)</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-st.progress(answered / 15)
+# Two-column layout: Left = Questionnaire (62%), Right = Live Summary Panel (38%)
+left_col, right_col = st.columns([1.55, 1], gap="large")
 
-# --- Live 4D State Vector Preview / Diagnostic Telemetry ---
-if answered == 15:
-    numeric_answers = [CHOICES.index(a) + 1 for a in answers]
-    result = score_answers(numeric_answers, ref)
-    dims = result["dimensions"]
+with left_col:
+    sections = [(AREA_TITLES[d], [int(q[1:]) for q in items]) for d, items in ref["dimensions"].items()]
+    grouped = {n for _, nums in sections for n in nums}
+    sections.append(("🍃 Emotional & Mood Regulation", [n for n in range(1, 16) if n not in grouped]))
 
-    # Map the 4 validated dimensions onto the 4D State Radar (0-100 scale)
-    load_pct = ((dims["study_difficulty"]["score"] - 1) / 4) * 100
-    exhaust_pct = ((dims["exam_sleep"]["score"] - 1) / 4) * 100
-    # Recovery is inverse of financial/strain burden; Focus is inverse of social/distraction strain
-    recovery_pct = max(5.0, 100 - ((dims["financial"]["score"] - 1) / 4) * 100)
-    focus_pct = max(5.0, 100 - ((dims["social"]["score"] - 1) / 4) * 100)
+    for title, numbers in sections:
+        st.markdown(f'<div class="sage-card"><h4 style="margin-top:0; color:#1B4332;">{title}</h4>', unsafe_allow_html=True)
+        for n in numbers:
+            st.markdown(f"**{n}.** {QUESTIONS[n - 1]}")
+            st.pills(
+                label=f"Question {n}",
+                options=CHOICES,
+                selection_mode="single",
+                key=f"q{n}",
+                label_visibility="collapsed",
+            )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    composite_index = ((sum(numeric_answers) / 15 - 1) / 4) * 100
-    ranked = sorted(dims.items(), key=lambda kv: kv[1]["percentile"], reverse=True)
-    top_dim, top_vals = ranked[0]
-
-    st.markdown(
-        '<div class="cog-card cog-card-cyan">'
-        '<div class="lab-kicker">💠 4D TOPOLOGY // STATE VECTOR &nbsp;•&nbsp; '
-        '<span style="color:#F59E0B;">ACTIVE CALIBRATION</span></div>',
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(
-        render_4d_state_radar(load_pct, exhaust_pct, recovery_pct, focus_pct),
-        use_container_width=True,
-    )
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    badge_color = "#F59E0B" if result["group"] != "Lower" else "#38BDF8"
-    st.markdown(
-        f"""
-        <div class="cog-card cog-card-amber">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="lab-kicker" style="color:#94A3B8;">COMPOSITE STRESS INDEX</span>
-                <span style="font-family:'JetBrains Mono', monospace; font-size:0.72rem;
-                             padding:2px 8px; border-radius:4px; background:rgba(245,158,11,0.16);
-                             color:{badge_color}; border:1px solid {badge_color};">
-                    {result['group'].upper()} GROUP
-                </span>
+with right_col:
+    if answered < 15:
+        st.markdown(
+            f"""
+            <div class="sage-card">
+                <div class="botanical-kicker">Live Summary Panel</div>
+                <h3 style="margin-top:0.2rem; color:#1B4332;">Awaiting Completion</h3>
+                <p style="color:#52665D; font-size:0.92rem; line-height:1.6;">
+                    You have answered <strong>{answered} of 15</strong> statements. Complete the remaining
+                    <strong>{15 - answered}</strong> items on the left—or click one of the sample profile
+                    buttons above—to generate your personalized stress profile and dimension breakdown.
+                </p>
+                <div class="sage-callout" style="font-size:0.86rem;">
+                    <strong>Privacy Note:</strong> Not a medical or psychological diagnosis. Your responses are
+                    processed transiently in memory and are never stored or sent anywhere.
+                </div>
             </div>
-            <div style="display:flex; align-items:baseline; gap:14px; margin-top:6px;">
-                <span class="metric-val-amber">{composite_index:.1f}</span>
-                <span style="font-family:'JetBrains Mono', monospace; color:#64748B;">/ 100.0</span>
-                <span style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:#CBD5E1;">
-                    {top_vals['percentile']}th Peak Percentile (N={ref['n_respondents']})
-                </span>
-            </div>
-        </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        result = score_answers([CHOICES.index(a) + 1 for a in answers], ref)
+        badge_bg = GROUP_COLORS[result["group"]]
 
-        <div class="cog-card">
-            <div class="lab-kicker" style="color:#F59E0B;">▲ PRIMARY STRESS VECTOR</div>
-            <div style="font-weight:600; font-size:1rem; color:#F8FAFC;">
-                {AREA_META[top_dim][1]} ({top_vals['score']:.2f} / 5.00 — {level_words(top_vals['percentile'])})
+        st.markdown(
+            f"""
+            <div class="sage-card">
+                <div class="botanical-kicker">Your Closest Cohort Match</div>
+                <div style="display:inline-block; background:{badge_bg}; color:#FFFFFF;
+                            padding:4px 12px; border-radius:999px; font-weight:600; font-size:0.85rem;
+                            margin:0.35rem 0 0.6rem 0;">
+                    {result['group']} Stress Group
+                </div>
+                <p style="color:#1B2A24; font-size:0.93rem; line-height:1.55;">
+                    {GROUP_TEXT[result['group']]}
+                </p>
+                <p style="color:#52665D; font-size:0.82rem; margin-bottom:0;">
+                    Matched alongside <strong>{ref['group_sizes'][result['group']]}</strong> of
+                    <strong>{ref['n_respondents']}</strong> surveyed university peers.
+                </p>
             </div>
-        </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-        <div class="cog-card">
-            <div class="lab-kicker">❖ CLUSTER ASSIGNMENT</div>
-            <div style="font-weight:600; font-size:0.98rem; color:#F8FAFC; margin-bottom:4px;">
-                {CLUSTER_LABELS[result['group']]}
-            </div>
-            <div style="font-size:0.86rem; color:#94A3B8;">
-                {GROUP_TEXT[result['group']]} ({ref['group_sizes'][result['group']]} of {ref['n_respondents']} cohort peers).
-            </div>
-        </div>
-
-        <div class="cog-card cog-card-cyan">
-            <div class="lab-kicker">📋 EVIDENCE-BASED CLINICAL MICRO-PROTOCOL</div>
-            <div style="font-size:0.88rem; color:#CBD5E1; line-height:1.5;">
-                {MICRO_PROTOCOLS[result['group']]}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    with st.expander("📊 View Dimension Breakdown & Cohort Comparison", expanded=True):
+        st.markdown('<div class="sage-card"><div class="botanical-kicker">Dimension Breakdown</div>', unsafe_allow_html=True)
         st.plotly_chart(area_chart(result), use_container_width=True)
+        ranked = sorted(result["dimensions"].items(), key=lambda kv: kv[1]["percentile"], reverse=True)
         for dim, vals in ranked:
             p = vals["percentile"]
             share = p if p >= 50 else 100 - p
             direction = "higher" if p >= 50 else "lower"
             st.markdown(
-                f"- **{AREA_META[dim][1]}**: {level_words(p)} "
-                f"(`{direction} than ~{share}% of surveyed students`)"
+                f"- **{AREA_NAMES[dim]}**: {level_words(p)} "
+                f"({direction} than ~{share}% of students)"
             )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    # Anonymized vector export matching Figma button
-    export_payload = json.dumps(
-        {
-            "group": result["group"],
-            "composite_index": round(composite_index, 2),
-            "dimensions": result["dimensions"],
-        },
-        indent=2,
-    )
-    st.download_button(
-        label="⬇ DOWNLOAD ANONYMIZED STATE VECTOR (.JSON)",
-        data=export_payload,
-        file_name="student_stress_4d_vector.json",
-        mime="application/json",
-        use_container_width=True,
-    )
-else:
-    st.markdown(
-        """
-        <div class="cog-card">
-            <div class="lab-kicker">⚡ QUICK CALIBRATION PRESETS</div>
-            <div style="font-size:0.86rem; color:#94A3B8;">
-                Load a typical student centroid vector to preview the 4D radar immediately, or calibrate all 15 items below.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-c1, c2, c3, c4 = st.columns(4)
-c1.button("Lower", on_click=fill_example, args=("Lower",), use_container_width=True)
-c2.button("Moderate", on_click=fill_example, args=("Moderate",), use_container_width=True)
-c3.button("Higher", on_click=fill_example, args=("Higher",), use_container_width=True)
-c4.button("Clear", on_click=clear_answers, use_container_width=True)
-
-# --- Survey Battery ---
-st.markdown(
-    """
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.25rem; margin-bottom:0.5rem;">
-        <h3 style="margin:0; font-size:1.25rem;">Survey Battery</h3>
-        <span class="lab-kicker" style="margin:0;">LIKERT-5 MATRIX</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-sections = [
-    (AREA_META[d][0], [int(q[1:]) for q in items])
-    for d, items in ref["dimensions"].items()
-]
-grouped = {n for _, nums in sections for n in nums}
-sections.append(("DIMENSION ε // AFFECTIVE & MOOD REGULATION", [n for n in range(1, 16) if n not in grouped]))
-
-for kicker_title, numbers in sections:
-    st.markdown(
-        f'<div class="cog-card"><div class="lab-kicker">{kicker_title}</div>',
-        unsafe_allow_html=True,
-    )
-    for n in numbers:
         st.markdown(
-            f'<div style="font-size:0.92rem; color:#E2E8F0; margin-top:0.55rem; margin-bottom:0.2rem;">'
-            f'<span style="font-family:\'JetBrains Mono\', monospace; color:#F59E0B;">ITEM {n:02d}:</span> '
-            f'“{QUESTIONS[n - 1]}”</div>',
+            """
+            <div class="sage-card">
+                <div class="botanical-kicker">Restorative Next Steps</div>
+                <div class="sage-callout" style="font-size:0.88rem; line-height:1.55;">
+                    • Connect with your campus guidance counselor or student wellness center.<br>
+                    • Share how you are feeling with a trusted friend, family member, or mentor.<br>
+                    • If you ever feel unsafe or overwhelmed, contact your local crisis support line right away.
+                </div>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
-        st.pills(
-            label=f"Item {n}",
-            options=CHOICES,
-            selection_mode="single",
-            key=f"q{n}",
-            label_visibility="collapsed",
-        )
-    st.markdown("</div>", unsafe_allow_html=True)
 
-# --- Footer Ethics & Support Card ---
-st.markdown(
-    """
-    <div class="cog-card" style="margin-top:1rem;">
-        <div class="lab-kicker">🛡️ PRIVACY & CLINICAL BOUNDARY NOTICE</div>
-        <div style="font-size:0.82rem; color:#94A3B8; line-height:1.5;">
-            Not a medical or psychological diagnosis. Your responses are computed transiently in memory and are never saved or transmitted to any server.
-            If you feel overwhelmed or unsafe, reach out to your campus guidance counselor, someone you trust, or a local crisis line.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+        export_data = json.dumps(result, indent=2)
+        st.download_button(
+            label="📥 Export Summary Report (.JSON)",
+            data=export_data,
+            file_name="student_stress_summary.json",
+            mime="application/json",
+            use_container_width=True,
+        )
