@@ -197,7 +197,11 @@ def apply_botanical_theme(enable_particles: bool = True):
         )
 
 
-def render_blooming_tree_hero(title: str, subtitle: str, kicker: str = "🌿 University Wellness & Psychometric Observatory"):
+def render_blooming_tree_hero(
+    title: str,
+    subtitle: str,
+    kicker: str = "🌿 University Wellness & Psychometric Observatory",
+):
     tree_svg = """
     <svg width="165" height="165" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
       <!-- Ground shadow & fallen blossoms -->
