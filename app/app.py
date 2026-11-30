@@ -1,6 +1,7 @@
 """Student Stress Check: calm botanical self-assessment & cohort comparison.
-Self-contained UI (no external theme module required).
+Run from project root: streamlit run app/app.py
 """
+import base64
 import json
 import sys
 from pathlib import Path
@@ -16,69 +17,172 @@ st.set_page_config(
     page_title="Student Stress Check",
     page_icon="🌿",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-# --- 1. Embedded Botanical Theme & Floating Blossom/Leaf Particles ---
+
+def get_oak_tree_data_uri() -> str:
+    """Builds a base64 SVG data URI so Streamlit never strips SVG paths."""
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" width="260" height="220">
+      <!-- Grassy mound & soft shadow -->
+      <ellipse cx="130" cy="198" rx="108" ry="14" fill="#65A30D"/>
+      <ellipse cx="130" cy="196" rx="92" ry="10" fill="#84CC16"/>
+      <ellipse cx="122" cy="195" rx="58" ry="6" fill="#3F6212" opacity="0.35"/>
+
+      <!-- Spreading roots & textured brown trunk -->
+      <path d="M116 194 C118 162, 118 134, 112 104 L76 76 L84 68 L118 94 L126 56 L136 56 L138 94 L176 66 L184 74 L144 106 C140 134, 142 162, 146 194 Z" fill="#6B4423"/>
+      <path d="M116 192 C98 193, 82 196, 68 199 C86 198, 102 197, 118 196 Z" fill="#5C3A1D"/>
+      <path d="M144 192 C164 193, 180 196, 194 199 C176 198, 158 197, 142 196 Z" fill="#5C3A1D"/>
+      <path d="M126 194 L118 201 L126 197 L134 202 L138 195 Z" fill="#4A2E16"/>
+      <!-- Bark texture lines -->
+      <path d="M124 115 C125 142, 124 168, 122 190 M133 110 C132 140, 134 166, 136 190" stroke="#4A2E16" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M115 98 L92 84 M142 98 L168 82" stroke="#4A2E16" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+      <!-- Deep forest back foliage clusters -->
+      <circle cx="72" cy="108" r="34" fill="#3F7D20"/>
+      <circle cx="188" cy="108" r="34" fill="#3F7D20"/>
+      <circle cx="96" cy="76" r="38" fill="#3F7D20"/>
+      <circle cx="164" cy="76" r="38" fill="#3F7D20"/>
+      <circle cx="130" cy="56" r="40" fill="#3F7D20"/>
+
+      <!-- Mid lush botanical green canopy -->
+      <circle cx="62" cy="98" r="28" fill="#55A630"/>
+      <circle cx="198" cy="98" r="28" fill="#55A630"/>
+      <circle cx="88" cy="96" r="32" fill="#55A630"/>
+      <circle cx="172" cy="96" r="32" fill="#55A630"/>
+      <circle cx="130" cy="84" r="38" fill="#55A630"/>
+      <circle cx="106" cy="54" r="30" fill="#55A630"/>
+      <circle cx="154" cy="54" r="30" fill="#55A630"/>
+
+      <!-- Sunlit lime-sage leaf highlights -->
+      <circle cx="76" cy="82" r="22" fill="#80B918"/>
+      <circle cx="182" cy="84" r="22" fill="#80B918"/>
+      <circle cx="114" cy="44" r="22" fill="#80B918"/>
+      <circle cx="148" cy="48" r="20" fill="#80B918"/>
+      <circle cx="130" cy="72" r="24" fill="#AACC00" opacity="0.75"/>
+      <circle cx="94" cy="66" r="18" fill="#AACC00" opacity="0.7"/>
+      <circle cx="166" cy="68" r="18" fill="#AACC00" opacity="0.7"/>
+      <circle cx="60" cy="92" r="15" fill="#AACC00" opacity="0.65"/>
+      <circle cx="196" cy="90" r="15" fill="#AACC00" opacity="0.65"/>
+    </svg>"""
+    encoded = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
+    return f"data:image/svg+xml;base64,{encoded}"
+
+
 def inject_botanical_ui(enable_particles: bool = True) -> None:
     st.markdown(
         """
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
+        /* Soft warm alabaster background */
         .stApp {
             background-color: #F6F9F7;
-            background-image:
-                radial-gradient(circle at 12% 15%, rgba(216, 243, 220, 0.55) 0%, transparent 45%),
-                radial-gradient(circle at 88% 82%, rgba(251, 207, 232, 0.32) 0%, transparent 42%);
             color: #1B2A24;
             font-family: 'Inter', sans-serif;
         }
 
-        section[data-testid="stSidebar"] {
-            background-color: #EFF5F1;
-            border-right: 1px solid #DCE6DF;
+        /* Keep all Streamlit content cleanly ABOVE the background particle canvas */
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"],
+        .stMainBlockContainer {
+            position: relative;
+            z-index: 2;
         }
 
+        /* Hide default Streamlit top header bar for clean custom navbar */
+        header[data-testid="stHeader"] {
+            background: transparent;
+        }
+
+        /* Top Navigation Bar matching mockup */
+        .top-navbar {
+            background-color: #FFFFFF;
+            border: 1px solid #DCE6DF;
+            border-radius: 16px;
+            padding: 0.85rem 1.35rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 2px 10px rgba(27, 42, 36, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #E9F5EE;
+            border: 1px solid #DCE6DF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .academic-pill {
+            background-color: #E9F5EE;
+            color: #2D6A4F;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        /* Hero banner matching mockup */
         .botanical-hero {
-            background: linear-gradient(135deg, #FFFFFF 0%, #E9F5EE 100%);
+            background: linear-gradient(125deg, #FFFFFF 0%, #F2F8F4 55%, #E6F3EC 100%);
             border: 1px solid #DCE6DF;
             border-radius: 18px;
-            padding: 1.5rem 1.8rem;
+            padding: 1.5rem 2rem;
             margin-bottom: 1.25rem;
-            box-shadow: 0 8px 24px rgba(27, 67, 50, 0.06);
+            box-shadow: 0 4px 16px rgba(27, 67, 50, 0.04);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1.5rem;
         }
 
-        .botanical-kicker {
+        .hero-badge {
+            display: inline-block;
+            background-color: #E9F5EE;
+            color: #2D6A4F;
             font-size: 0.76rem;
             font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #2D6A4F;
-            margin-bottom: 0.25rem;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.65rem;
         }
 
+        /* White cards with soft sage borders */
         .sage-card {
             background-color: #FFFFFF;
             border: 1px solid #DCE6DF;
-            border-radius: 14px;
-            padding: 1.25rem 1.4rem;
+            border-radius: 16px;
+            padding: 1.35rem 1.5rem;
             margin-bottom: 1rem;
-            box-shadow: 0 4px 14px rgba(27, 42, 36, 0.04);
+            box-shadow: 0 3px 12px rgba(27, 42, 36, 0.03);
         }
 
         .sage-callout {
             background-color: #E9F5EE;
             border-left: 4px solid #2D6A4F;
             border-radius: 10px;
-            padding: 0.95rem 1.15rem;
-            margin-top: 0.65rem;
+            padding: 0.9rem 1.1rem;
+            margin-top: 0.75rem;
             color: #1B2A24;
         }
 
+        /* Tactile 1-5 Likert pills */
         div[data-testid="stPills"] button {
             background-color: #F6F9F7 !important;
             border: 1px solid #DCE6DF !important;
@@ -101,9 +205,10 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             box-shadow: 0 3px 10px rgba(45, 106, 79, 0.22);
         }
 
+        /* Clean pill buttons */
         div.stButton > button {
             background-color: #FFFFFF;
-            border: 1px solid #C5D6CB;
+            border: 1px solid #DCE6DF;
             color: #1B2A24;
             border-radius: 10px;
             font-weight: 500;
@@ -136,7 +241,8 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
                 canvas.style.width = '100vw';
                 canvas.style.height = '100vh';
                 canvas.style.pointerEvents = 'none';
-                canvas.style.zIndex = '9999';
+                /* z-index: 1 sits on top of .stApp background (#F6F9F7) but BEHIND .stMainBlockContainer (z-index: 2) */
+                canvas.style.zIndex = '1';
                 parentDoc.body.appendChild(canvas);
 
                 const ctx = canvas.getContext('2d');
@@ -148,24 +254,23 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
                     h = canvas.height = window.parent.innerHeight;
                 });
 
-                const colors = ['#F9A8D4', '#FBCFE8', '#95D5B2', '#74C69D', '#F472B6'];
-                const particles = Array.from({ length: 34 }, () => ({
+                const colors = ['#95D5B2', '#74C69D', '#B7E4C7', '#AACC00', '#FBCFE8'];
+                const particles = Array.from({ length: 26 }, () => ({
                     x: Math.random() * w,
                     y: Math.random() * h,
-                    r: 4 + Math.random() * 4.5,
-                    vx: 0.25 + Math.random() * 0.45,
-                    vy: 0.35 + Math.random() * 0.55,
+                    r: 3.5 + Math.random() * 4,
+                    vx: 0.2 + Math.random() * 0.35,
+                    vy: 0.28 + Math.random() * 0.45,
                     angle: Math.random() * Math.PI * 2,
-                    spin: (Math.random() - 0.5) * 0.025,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    isPetal: Math.random() > 0.35
+                    spin: (Math.random() - 0.5) * 0.02,
+                    color: colors[Math.floor(Math.random() * colors.length)]
                 }));
 
                 function draw() {
                     if (!parentDoc.getElementById('botanical-particle-canvas')) return;
                     ctx.clearRect(0, 0, w, h);
                     for (const p of particles) {
-                        p.x += p.vx + Math.sin(p.angle) * 0.3;
+                        p.x += p.vx + Math.sin(p.angle) * 0.25;
                         p.y += p.vy;
                         p.angle += p.spin;
 
@@ -175,14 +280,10 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
                         ctx.save();
                         ctx.translate(p.x, p.y);
                         ctx.rotate(p.angle);
-                        ctx.globalAlpha = 0.65;
+                        ctx.globalAlpha = 0.45;
                         ctx.fillStyle = p.color;
                         ctx.beginPath();
-                        if (p.isPetal) {
-                            ctx.ellipse(0, 0, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
-                        } else {
-                            ctx.ellipse(0, 0, p.r * 1.55, p.r * 0.55, 0.4, 0, Math.PI * 2);
-                        }
+                        ctx.ellipse(0, 0, p.r * 1.45, p.r * 0.62, 0.35, 0, Math.PI * 2);
                         ctx.fill();
                         ctx.restore();
                     }
@@ -208,78 +309,7 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
         )
 
 
-def render_hero_banner(n_respondents: int) -> None:
-    tree_svg = """
-    <svg width="175" height="175" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Ground shadow & fallen blossoms -->
-      <ellipse cx="110" cy="202" rx="84" ry="7" fill="#D8F3DC"/>
-      <circle cx="56" cy="201" r="3.2" fill="#F472B6"/>
-      <circle cx="74" cy="203" r="2.6" fill="#52B788"/>
-      <circle cx="92" cy="200" r="3" fill="#F9A8D4"/>
-      <circle cx="128" cy="202" r="3.2" fill="#F9A8D4"/>
-      <circle cx="146" cy="200" r="2.6" fill="#74C69D"/>
-      <circle cx="164" cy="203" r="3" fill="#F472B6"/>
-
-      <!-- Trunk & spreading branches -->
-      <path d="M103 202 C104 162, 105 135, 100 105 L74 82 M108 122 L140 86 M111 202 C112 160, 114 132, 118 103"
-            stroke="#5C4033" stroke-width="10" stroke-linecap="round"/>
-      <path d="M100 105 L68 74 M114 110 L148 78 M109 98 L108 62 M86 92 L62 96 M128 94 L156 96"
-            stroke="#5C4033" stroke-width="5" stroke-linecap="round"/>
-
-      <!-- Full layered sage & emerald canopy -->
-      <circle cx="110" cy="78" r="62" fill="#2D6A4F"/>
-      <circle cx="70" cy="92" r="40" fill="#40916C"/>
-      <circle cx="150" cy="92" r="40" fill="#40916C"/>
-      <circle cx="90" cy="54" r="38" fill="#52B788"/>
-      <circle cx="132" cy="56" r="36" fill="#52B788"/>
-      <circle cx="110" cy="84" r="44" fill="#74C69D" fill-opacity="0.65"/>
-      <circle cx="82" cy="76" r="28" fill="#95D5B2" fill-opacity="0.5"/>
-      <circle cx="138" cy="78" r="28" fill="#95D5B2" fill-opacity="0.5"/>
-
-      <!-- Pink blossoms across canopy -->
-      <g fill="#FBCFE8">
-        <circle cx="74" cy="68" r="5"/><circle cx="104" cy="42" r="5.5"/><circle cx="138" cy="64" r="5"/>
-        <circle cx="58" cy="98" r="4.8"/><circle cx="122" cy="92" r="5.2"/><circle cx="156" cy="96" r="4.8"/>
-        <circle cx="94" cy="82" r="5"/><circle cx="116" cy="66" r="4.5"/><circle cx="82" cy="108" r="4.5"/>
-        <circle cx="142" cy="108" r="4.5"/><circle cx="108" cy="104" r="4.5"/><circle cx="126" cy="44" r="4.5"/>
-      </g>
-      <g fill="#EC4899">
-        <circle cx="74" cy="68" r="1.8"/><circle cx="104" cy="42" r="2"/><circle cx="138" cy="64" r="1.8"/>
-        <circle cx="58" cy="98" r="1.7"/><circle cx="122" cy="92" r="1.9"/><circle cx="156" cy="96" r="1.7"/>
-        <circle cx="94" cy="82" r="1.8"/><circle cx="116" cy="66" r="1.6"/><circle cx="82" cy="108" r="1.6"/>
-        <circle cx="142" cy="108" r="1.6"/><circle cx="108" cy="104" r="1.6"/><circle cx="126" cy="44" r="1.6"/>
-      </g>
-
-      <!-- Drifting petals & leaves around tree -->
-      <ellipse cx="34" cy="132" rx="4.5" ry="2.5" transform="rotate(-25 34 132)" fill="#F9A8D4"/>
-      <ellipse cx="184" cy="126" rx="4.5" ry="2.5" transform="rotate(30 184 126)" fill="#F9A8D4"/>
-      <ellipse cx="174" cy="158" rx="4" ry="2.2" transform="rotate(-15 174 158)" fill="#74C69D"/>
-      <ellipse cx="44" cy="164" rx="4" ry="2.2" transform="rotate(20 44 164)" fill="#95D5B2"/>
-      <ellipse cx="158" cy="176" rx="3.8" ry="2" transform="rotate(35 158 176)" fill="#FBCFE8"/>
-      <ellipse cx="62" cy="180" rx="3.8" ry="2" transform="rotate(-30 62 180)" fill="#F9A8D4"/>
-    </svg>
-    """
-    st.markdown(
-        f"""
-        <div class="botanical-hero">
-            <div>
-                <div class="botanical-kicker">🌿 University Wellness & Psychometric Observatory</div>
-                <h1 style="margin:0 0 0.4rem 0; font-family:'Plus Jakarta Sans',sans-serif; font-size:2.1rem; color:#1B4332;">
-                    Student Stress Check
-                </h1>
-                <p style="margin:0; font-size:0.96rem; color:#52665D; line-height:1.6;">
-                    Reflect on how university life is affecting you and compare your profile with
-                    <strong>{n_respondents} surveyed university students</strong> in a calm, private workspace.
-                </p>
-            </div>
-            <div style="flex-shrink:0;">{tree_svg}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-# --- 2. Survey Logic & Cohort Reference ---
+# --- Survey Logic & Cohort Reference ---
 CHOICES = ["Never", "Rarely", "Sometimes", "Often", "Always"]
 
 QUESTIONS = [
@@ -301,17 +331,17 @@ QUESTIONS = [
 ]
 
 AREA_TITLES = {
-    "exam_sleep": "📚 Exams & Sleep",
-    "study_difficulty": "🧠 Academic Workload & Focus",
-    "financial": "🌱 Financial Well-Being",
-    "social": "🤝 Campus & Social Connection",
+    "exam_sleep": "1. Exams & Sleep",
+    "study_difficulty": "2. Academic Workload & Focus",
+    "financial": "3. Financial Well-Being",
+    "social": "4. Campus & Social Connection",
 }
-AREA_NAMES = {k: v.split(" ", 1)[1] for k, v in AREA_TITLES.items()}
+AREA_NAMES = {k: v.split(". ", 1)[1] for k, v in AREA_TITLES.items()}
 
-GROUP_COLORS = {
-    "Lower": "#2D6A4F",
-    "Moderate": "#D97706",
-    "Higher": "#C84B31",
+GROUP_BADGE_STYLES = {
+    "Lower": ("#E9F5EE", "#2D6A4F", "Low Stress"),
+    "Moderate": ("#FEF3C7", "#D97706", "Moderate Stress"),
+    "Higher": ("#FEE2E2", "#C84B31", "High Stress"),
 }
 
 GROUP_TEXT = {
@@ -328,6 +358,7 @@ def get_reference() -> dict:
 
 ref = get_reference()
 ITEM_KEYS = [f"q{i}" for i in range(1, 16)]
+TREE_URI = get_oak_tree_data_uri()
 
 
 def fill_example(group: str) -> None:
@@ -382,7 +413,7 @@ def area_chart(result: dict) -> go.Figure:
     )
     fig.update_yaxes(autorange="reversed", tickfont=dict(color="#1B2A24", size=12))
     fig.update_layout(
-        height=300,
+        height=280,
         bargap=0.36,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="#FFFFFF",
@@ -392,31 +423,93 @@ def area_chart(result: dict) -> go.Figure:
     return fig
 
 
-# --- 3. Render Interface ---
-_, top_right = st.columns([4, 1])
-with top_right:
-    particles_on = st.toggle("🌸 Blossom Particles", value=True)
+# --- Top Brand & Navigation Header ---
+st.markdown(
+    f"""
+    <div class="top-navbar">
+        <div class="brand-wrap">
+            <div class="brand-icon-circle">
+                <img src="{TREE_URI}" style="width:32px; height:32px; object-fit:contain;" alt="Tree icon"/>
+            </div>
+            <div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1.05rem; color:#1B2A24;">
+                    Student Stress Check <span class="academic-pill">Academic</span>
+                </div>
+                <div style="font-size:0.78rem; color:#52665D;">
+                    University Psychometric &amp; Cohort Observatory
+                </div>
+            </div>
+        </div>
+        <div style="font-size:0.82rem; color:#52665D;">
+            Use the left sidebar arrow (<strong>&gt;</strong>) to switch between <strong>Self-Assessment</strong>, <strong>Campus Insights</strong>, and <strong>About</strong>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# Utility controls bar matching mockup
+u1, u2, u3, u4, u5 = st.columns([1.2, 1.3, 1.3, 1.3, 1.1])
+with u1:
+    particles_on = st.toggle("🌿 Particles", value=True)
+u2.button("Preview Low Profile", on_click=fill_example, args=("Lower",), use_container_width=True)
+u3.button("Preview Moderate Profile", on_click=fill_example, args=("Moderate",), use_container_width=True)
+u4.button("Preview High Profile", on_click=fill_example, args=("Higher",), use_container_width=True)
+u5.button("↺ Reset Form", on_click=clear_answers, use_container_width=True)
 
 inject_botanical_ui(enable_particles=particles_on)
-render_hero_banner(ref["n_respondents"])
 
-st.markdown("**Explore a sample student profile or reset your responses:**")
-b1, b2, b3, b4 = st.columns(4)
-b1.button("🌿 Low Stress Sample", on_click=fill_example, args=("Lower",), use_container_width=True)
-b2.button("🍂 Moderate Sample", on_click=fill_example, args=("Moderate",), use_container_width=True)
-b3.button("🌺 Higher Stress Sample", on_click=fill_example, args=("Higher",), use_container_width=True)
-b4.button("↺ Clear Responses", on_click=clear_answers, use_container_width=True)
+# --- Hero Banner with Full Oak Tree Illustration ---
+st.markdown(
+    f"""
+    <div class="botanical-hero">
+        <div style="max-width: 640px;">
+            <span class="hero-badge">15-Item Psychometric Inventory &nbsp;•&nbsp; Client-Side &amp; Private</span>
+            <h1 style="margin:0 0 0.45rem 0; font-family:'Plus Jakarta Sans',sans-serif; font-size:2rem; color:#1B2A24;">
+                Student Stress Self-Assessment
+            </h1>
+            <p style="margin:0; font-size:0.95rem; color:#52665D; line-height:1.6;">
+                Take a quiet moment to reflect on your experiences across four academic and wellness domains,
+                and see how your profile compares with <strong>{ref['n_respondents']} surveyed university students</strong>.
+            </p>
+        </div>
+        <div style="flex-shrink:0;">
+            <img src="{TREE_URI}" style="width:185px; height:auto; display:block;" alt="Botanical Oak Tree"/>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
+# --- Main Two-Column Workspace (62% Questionnaire | 38% Live Stress Profile) ---
 answers = [st.session_state.get(k) for k in ITEM_KEYS]
 answered = sum(a is not None for a in answers)
-st.progress(answered / 15, text=f"{answered} of 15 Questions Answered")
+pct_done = int((answered / 15) * 100)
 
-left_col, right_col = st.columns([1.55, 1], gap="large")
+left_col, right_col = st.columns([1.58, 1], gap="large")
 
 with left_col:
+    st.markdown(
+        f"""
+        <div class="sage-card" style="padding-bottom:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                <span style="font-weight:700; font-size:0.95rem; color:#1B2A24;">
+                    {answered} of 15 Questions Answered
+                    <span style="background:#E9F5EE; color:#2D6A4F; font-size:0.75rem; padding:2px 8px; border-radius:999px; margin-left:6px;">
+                        {pct_done}%
+                    </span>
+                </span>
+                <span style="font-size:0.8rem; color:#52665D;">Takes ~2 minutes</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.progress(answered / 15)
+
     sections = [(AREA_TITLES[d], [int(q[1:]) for q in items]) for d, items in ref["dimensions"].items()]
     grouped = {n for _, nums in sections for n in nums}
-    sections.append(("🍃 Emotional & Mood Regulation", [n for n in range(1, 16) if n not in grouped]))
+    sections.append(("5. Emotional & Mood Regulation", [n for n in range(1, 16) if n not in grouped]))
 
     for title, numbers in sections:
         st.markdown(f'<div class="sage-card"><h4 style="margin-top:0; color:#1B4332;">{title}</h4>', unsafe_allow_html=True)
@@ -436,49 +529,72 @@ with right_col:
         st.markdown(
             f"""
             <div class="sage-card">
-                <div class="botanical-kicker">Live Summary Panel</div>
-                <h3 style="margin-top:0.2rem; color:#1B4332;">Awaiting Completion</h3>
+                <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#52665D;">
+                    LIVE STRESS PROFILE
+                </div>
+                <h3 style="margin:0.2rem 0 0.6rem 0; color:#1B2A24;">Composite Summary</h3>
                 <p style="color:#52665D; font-size:0.92rem; line-height:1.6;">
-                    You have answered <strong>{answered} of 15</strong> statements. Complete the remaining
-                    <strong>{15 - answered}</strong> items on the left—or click one of the sample profile
-                    buttons above—to generate your personalized stress profile and dimension breakdown.
+                    Answer all <strong>15 statements</strong> on the left—or tap one of the
+                    <strong>Preview Profile</strong> buttons above—to compute your composite index,
+                    cohort percentile, and dimension breakdown.
                 </p>
-                <div class="sage-callout" style="font-size:0.86rem;">
-                    <strong>Privacy Note:</strong> Not a medical or psychological diagnosis. Your responses are
-                    processed transiently in memory and are never stored or sent anywhere.
+                <div class="sage-callout" style="font-size:0.85rem;">
+                    <strong>Privacy &amp; Ethics:</strong> Not a medical or psychological diagnosis. Your answers stay
+                    strictly in your browser session and are never saved.
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
     else:
-        result = score_answers([CHOICES.index(a) + 1 for a in answers], ref)
-        badge_bg = GROUP_COLORS[result["group"]]
+        numeric_answers = [CHOICES.index(a) + 1 for a in answers]
+        result = score_answers(numeric_answers, ref)
+        composite_score = int(round(((sum(numeric_answers) / 15 - 1) / 4) * 100))
+        ranked = sorted(result["dimensions"].items(), key=lambda kv: kv[1]["percentile"], reverse=True)
+        top_percentile = ranked[0][1]["percentile"]
+        pill_bg, pill_fg, pill_label = GROUP_BADGE_STYLES[result["group"]]
 
         st.markdown(
             f"""
             <div class="sage-card">
-                <div class="botanical-kicker">Your Closest Cohort Match</div>
-                <div style="display:inline-block; background:{badge_bg}; color:#FFFFFF;
-                            padding:4px 12px; border-radius:999px; font-weight:600; font-size:0.85rem;
-                            margin:0.35rem 0 0.6rem 0;">
-                    {result['group']} Stress Group
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#52665D;">
+                            LIVE STRESS PROFILE
+                        </div>
+                        <h3 style="margin:0.15rem 0 0 0; color:#1B2A24;">Composite Summary</h3>
+                    </div>
+                    <span style="background:{pill_bg}; color:{pill_fg}; font-size:0.78rem; font-weight:700; padding:4px 11px; border-radius:999px;">
+                        {pill_label}
+                    </span>
                 </div>
-                <p style="color:#1B2A24; font-size:0.93rem; line-height:1.55;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:1rem; padding-bottom:0.85rem; border-bottom:1px solid #DCE6DF;">
+                    <div>
+                        <span style="font-size:2.4rem; font-weight:700; color:#1B2A24; line-height:1;">{composite_score}</span>
+                        <span style="font-size:0.95rem; color:#52665D;">/ 100 index</span>
+                        <div style="font-size:0.8rem; color:#52665D; margin-top:4px;">
+                            Item mean: {sum(numeric_answers)/15:.2f} / 5.00 ({answered}/15 items)
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="background:#E9F5EE; color:#2D6A4F; font-size:0.78rem; font-weight:600; padding:3px 9px; border-radius:999px;">
+                            {top_percentile}th peak percentile
+                        </span>
+                        <div style="font-size:0.78rem; color:#52665D; margin-top:4px;">
+                            vs. N = {ref['n_respondents']} cohort
+                        </div>
+                    </div>
+                </div>
+                <p style="color:#1B2A24; font-size:0.9rem; line-height:1.55; margin-top:0.85rem; margin-bottom:0;">
                     {GROUP_TEXT[result['group']]}
-                </p>
-                <p style="color:#52665D; font-size:0.82rem; margin-bottom:0;">
-                    Matched alongside <strong>{ref['group_sizes'][result['group']]}</strong> of
-                    <strong>{ref['n_respondents']}</strong> surveyed university peers.
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="sage-card"><div class="botanical-kicker">Dimension Breakdown</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sage-card"><div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#2D6A4F; margin-bottom:0.4rem;">Dimension Breakdown</div>', unsafe_allow_html=True)
         st.plotly_chart(area_chart(result), use_container_width=True)
-        ranked = sorted(result["dimensions"].items(), key=lambda kv: kv[1]["percentile"], reverse=True)
         for dim, vals in ranked:
             p = vals["percentile"]
             share = p if p >= 50 else 100 - p
@@ -492,11 +608,13 @@ with right_col:
         st.markdown(
             """
             <div class="sage-card">
-                <div class="botanical-kicker">Restorative Next Steps</div>
-                <div class="sage-callout" style="font-size:0.88rem; line-height:1.55;">
+                <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#2D6A4F;">
+                    Restorative Next Steps
+                </div>
+                <div class="sage-callout" style="font-size:0.86rem; line-height:1.55;">
                     • Connect with your campus guidance counselor or student wellness center.<br>
                     • Share how you are feeling with a trusted friend, family member, or mentor.<br>
-                    • If you ever feel unsafe or overwhelmed, contact your local crisis support line right away.
+                    • If you ever feel unsafe or overwhelmed, contact your local crisis line right away.
                 </div>
             </div>
             """,
@@ -505,7 +623,7 @@ with right_col:
 
         export_data = json.dumps(result, indent=2)
         st.download_button(
-            label="📥 Export Summary Report (.JSON)",
+            label="📥 Export Summary (.JSON)",
             data=export_data,
             file_name="student_stress_summary.json",
             mime="application/json",
