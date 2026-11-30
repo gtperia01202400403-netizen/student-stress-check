@@ -138,7 +138,13 @@ with top_right:
     particles_on = st.toggle("🌸 Blossom Particles", value=True)
 
 apply_botanical_theme(enable_particles=particles_on)
-render_blooming_tree_hero(ref["n_respondents"])
+render_blooming_tree_hero(
+    title="Student Stress Check",
+    subtitle=(
+        f"Reflect on how university life is affecting you and compare your profile with "
+        f"<strong>{ref['n_respondents']} surveyed university students</strong> in a calm, private workspace."
+    ),
+)
 
 # Sample profile & reset controls
 st.markdown("**Explore a sample student profile or reset your responses:**")
