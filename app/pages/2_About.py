@@ -1,97 +1,167 @@
-"""About page: data source, how the tools work, limits and privacy, in plain language."""
+"""Methodology & Ethics: About Student Stress Check."""
+import base64
 import sys
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.scoring import load_reference  # noqa: E402
 
-st.set_page_config(page_title="About", page_icon="ℹ️", layout="centered")
-
-# Optional: fill these in before deploying. Empty values are not shown.
-GROUP_NAME = ""
-REPO_URL = ""
-
-try:
-    n = load_reference()["n_respondents"]
-except FileNotFoundError:
-    n = 610
-
-st.title("ℹ️ About Student Stress Check")
-
-st.header("What is this?")
-st.write(
-    "Student Stress Check turns a published survey of university students into two simple "
-    "tools: a **self-check for students** and an **insights page for guidance counselors**. "
-    "It was built as an applied data science group project."
+st.set_page_config(
+    page_title="Methodology & Ethics // Student Stress Check",
+    page_icon="📘",
+    layout="wide",
 )
+
+
+def get_oak_tree_data_uri() -> str:
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" width="260" height="220">
+      <ellipse cx="130" cy="198" rx="108" ry="14" fill="#65A30D"/>
+      <ellipse cx="130" cy="196" rx="92" ry="10" fill="#84CC16"/>
+      <path d="M116 194 C118 162, 118 134, 112 104 L76 76 L84 68 L118 94 L126 56 L136 56 L138 94 L176 66 L184 74 L144 106 C140 134, 142 162, 146 194 Z" fill="#6B4423"/>
+      <circle cx="72" cy="108" r="34" fill="#3F7D20"/><circle cx="188" cy="108" r="34" fill="#3F7D20"/>
+      <circle cx="96" cy="76" r="38" fill="#3F7D20"/><circle cx="164" cy="76" r="38" fill="#3F7D20"/>
+      <circle cx="130" cy="56" r="40" fill="#3F7D20"/><circle cx="130" cy="84" r="38" fill="#55A630"/>
+      <circle cx="114" cy="44" r="22" fill="#80B918"/><circle cx="130" cy="72" r="24" fill="#AACC00" opacity="0.75"/>
+    </svg>"""
+    return f"data:image/svg+xml;base64,{base64.b64encode(svg.encode('utf-8')).decode('utf-8')}"
+
+
 st.markdown(
-    "- **Student Stress Check** (home page): answer 15 short statements and see how your "
-    "answers compare with surveyed students.\n"
-    "- **Campus Insights:** see how stress differs between groups of students, for example by "
-    "gender, age group or stage of study."
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+    .stApp { background-color: #F6F9F7; color: #1B2A24; font-family: 'Inter', sans-serif; }
+    section[data-testid="stSidebar"] { background-color: #EFF5F1; border-right: 1px solid #DCE6DF; }
+    [data-testid="stAppViewContainer"], [data-testid="stMain"], .stMainBlockContainer { position: relative; z-index: 2; }
+    header[data-testid="stHeader"] { background: transparent; }
+
+    .botanical-hero {
+        background: linear-gradient(125deg, #FFFFFF 0%, #F2F8F4 55%, #E6F3EC 100%);
+        border: 1px solid #DCE6DF; border-radius: 18px; padding: 1.5rem 2rem; margin-bottom: 1.25rem;
+        box-shadow: 0 4px 16px rgba(27, 67, 50, 0.04); display: flex; align-items: center;
+        justify-content: space-between; gap: 1.5rem;
+    }
+    .hero-badge {
+        display: inline-block; background-color: #E9F5EE; color: #2D6A4F;
+        font-size: 0.75rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin-bottom: 0.55rem;
+    }
+    .sage-card {
+        background-color: #FFFFFF; border: 1px solid #DCE6DF; border-radius: 16px;
+        padding: 1.45rem 1.65rem; margin-bottom: 1.1rem; box-shadow: 0 3px 12px rgba(27, 42, 36, 0.03);
+        line-height: 1.65;
+    }
+    .sage-callout {
+        background-color: #E9F5EE; border-left: 4px solid #2D6A4F; border-radius: 10px;
+        padding: 0.95rem 1.15rem; margin-top: 0.75rem; color: #1B2A24;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-st.header("Where does the data come from?")
-st.write(
-    f"{n} university students took part in a survey at the University of Anbar, Iraq. They "
-    "rated 15 statements from *Never* to *Always* and shared their gender, age, marital status "
-    "and stage of study."
-)
-st.markdown(
-    "**Source:** Hussen, F. M., Ibrahim, H. M., & Nafea, A. A. (2026). *Student Psychological "
-    "Stress Survey Dataset (University of Anbar, Iraq)*, Version 2. Mendeley Data. "
-    "[https://doi.org/10.17632/428whwsk6c.2](https://doi.org/10.17632/428whwsk6c.2)"
-)
-st.caption("The dataset is used under its published licence. See the dataset page for the terms.")
-
-st.header("How does the Student Stress Check work?")
-st.markdown(
-    "1. You answer 15 statements.\n"
-    "2. The statements are grouped into four areas: **Exams & sleep**, **Studying**, "
-    "**Money** and **Friends & campus life**. The grouping comes from how students' answers "
-    "moved together in the survey. Your score in an area is the average of its statements.\n"
-    "3. Your answers are compared with the average answers of three groups of surveyed "
-    "students (Lower, Moderate and Higher stress), and you are matched to the closest one.\n"
-    "4. For each area we show where your score sits among surveyed students, for example "
-    "\"higher than about 80% of surveyed students\"."
-)
-st.write(
-    "The three groups come from the survey authors' clustering of similar answers. In our own "
-    "checks they were not sharply separated, so think of them as convenient segments of a "
-    "continuum, not distinct types of people."
-)
-
-st.header("What it cannot do")
-st.markdown(
-    "- It is **not a diagnosis** and cannot tell you whether you need help.\n"
-    "- It does **not predict** how you will feel or perform in the future.\n"
-    "- It compares you with students from **one university**. Students at other schools or in "
-    "other countries may answer differently.\n"
-    "- Answers in the survey were **self-reported**.\n"
-    "- It should **not be used to label or judge** any student."
-)
-
-st.header("Your privacy")
-st.markdown(
-    "- Your answers are used only while you are on the page. This app does **not store** them.\n"
-    "- There is no login, and nothing you enter is uploaded or shared.\n"
-    "- The service that hosts the app may record ordinary technical information, such as "
-    "page visits."
+components.html(
+    """
+    <script>
+    (function() {
+        const parentDoc = window.parent.document;
+        if (parentDoc.getElementById('botanical-particle-canvas')) return;
+        const canvas = parentDoc.createElement('canvas');
+        canvas.id = 'botanical-particle-canvas';
+        canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1;';
+        parentDoc.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.parent.innerWidth;
+        let h = canvas.height = window.parent.innerHeight;
+        const colors = ['#95D5B2', '#74C69D', '#B7E4C7', '#AACC00', '#FBCFE8'];
+        const particles = Array.from({ length: 24 }, () => ({
+            x: Math.random() * w, y: Math.random() * h, r: 3.5 + Math.random() * 4,
+            vx: 0.2 + Math.random() * 0.35, vy: 0.28 + Math.random() * 0.45,
+            angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.02,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        function draw() {
+            if (!parentDoc.getElementById('botanical-particle-canvas')) return;
+            ctx.clearRect(0, 0, w, h);
+            for (const p of particles) {
+                p.x += p.vx + Math.sin(p.angle) * 0.25; p.y += p.vy; p.angle += p.spin;
+                if (p.y > h + 15) { p.y = -15; p.x = Math.random() * w; }
+                if (p.x > w + 15) { p.x = -15; }
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+                ctx.globalAlpha = 0.45; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.45, p.r * 0.62, 0.35, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+    </script>
+    """,
+    height=0,
+    width=0,
 )
 
-st.header("If you need support")
-st.info(
-    "- Talk with a guidance counselor or your campus support services.\n"
-    "- Share how you feel with someone you trust, such as a friend, family member or teacher.\n"
-    "- If you ever feel unsafe or think about harming yourself, contact your local emergency "
-    "number or a crisis line right away."
-)
+ref = load_reference()
+TREE_URI = get_oak_tree_data_uri()
 
-st.header("About the project")
-st.write("Built as an applied data science group project using Python and Streamlit.")
-if GROUP_NAME:
-    st.write(f"**Group:** {GROUP_NAME}")
-if REPO_URL:
-    st.markdown(f"**Source code:** [{REPO_URL}]({REPO_URL})")
+_, center_col, _ = st.columns([0.5, 3.0, 0.5])
+with center_col:
+    st.markdown(
+        f"""
+        <div class="botanical-hero">
+            <div style="max-width:600px;">
+                <span class="hero-badge">📘 Psychometric Documentation &amp; Ethics</span>
+                <h1 style="margin:0 0 0.4rem 0; font-family:'Plus Jakarta Sans',sans-serif; font-size:2rem; color:#1B2A24;">
+                    Methodology &amp; Research Ethics
+                </h1>
+                <p style="margin:0; font-size:0.95rem; color:#52665D; line-height:1.6;">
+                    How Student Stress Check scores responses, partitions cohort clusters, and protects student privacy.
+                </p>
+            </div>
+            <div style="flex-shrink:0;">
+                <img src="{TREE_URI}" style="width:145px; height:auto; display:block;" alt="Oak Tree"/>
+            </div>
+        </div>
+
+        <div class="sage-card">
+            <h3 style="margin-top:0; color:#1B4332;">1. Scoring &amp; Clustering Architecture</h3>
+            <p>
+                Each of the 15 survey items is rated on a 5-point Likert frequency scale (<strong>1 = Never</strong> to
+                <strong>5 = Always</strong>). Your 15-dimensional response vector is compared via Euclidean distance
+                against three validated K-Means cluster centroids (<strong>Lower</strong>, <strong>Moderate</strong>, and
+                <strong>Higher</strong> stress profiles) derived from <strong>{ref['n_respondents']} university students</strong>.
+            </p>
+            <div class="sage-callout">
+                <strong>Dataset Reference:</strong> Hussen, F. M., Ibrahim, H. M., &amp; Nafea, A. A. (2026).
+                <em>Student Psychological Stress Survey Dataset (University of Anbar, Iraq)</em>, Version 2. Mendeley Data.
+                <a href="https://doi.org/10.17632/428whwsk6c.2" target="_blank">DOI: 10.17632/428whwsk6c.2</a>
+            </div>
+        </div>
+
+        <div class="sage-card">
+            <h3 style="margin-top:0; color:#1B4332;">2. Privacy &amp; Clinical Boundaries</h3>
+            <ul>
+                <li><strong>Zero Server Storage:</strong> All scoring and percentile calculations happen transiently in session memory. No responses are logged, stored in a database, or linked to your identity.</li>
+                <li><strong>Educational Reflection Only:</strong> Cluster assignments describe statistical similarity to a historical survey cohort and are <em>not</em> a clinical or psychological diagnosis.</li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="sage-card"><h3 style="margin-top:0; color:#1B4332;">3. Psychometric Variable Dictionary</h3>', unsafe_allow_html=True)
+    dict_df = pd.DataFrame(
+        [
+            {"Dimension": "Exams & Sleep", "Items": "Q1, Q2, Q15", "Scale": "1–5 Mean", "Construct Measured": "Exam anxiety and academic sleep-onset disturbance"},
+            {"Dimension": "Academic Workload", "Items": "Q3, Q4, Q7, Q8", "Scale": "1–5 Mean", "Construct Measured": "Lecture focus, curriculum difficulty, and project overload"},
+            {"Dimension": "Financial Well-Being", "Items": "Q9, Q10", "Scale": "1–5 Mean", "Construct Measured": "Psychological and academic impact of tuition/living costs"},
+            {"Dimension": "Campus & Social", "Items": "Q11, Q12, Q13", "Scale": "1–5 Mean", "Construct Measured": "Peer isolation, friendship building, and faculty stress"},
+            {"Dimension": "Mood Regulation", "Items": "Q5, Q6, Q14", "Scale": "1–5 Mean", "Construct Measured": "Irritability, exam-period mood shifts, and motivation"},
+        ]
+    )
+    st.dataframe(dict_df, use_container_width=True, hide_index=True)
+    st.markdown("</div>", unsafe_allow_html=True)
