@@ -1,4 +1,4 @@
-"""Student Stress Check: Rooted Clarity — Guided 3-Stage Psychometric Check-In.
+"""Student Stress Check: Rooted Clarity — Unified Botanical Experience.
 Run from project root: streamlit run app/app.py
 """
 import base64
@@ -6,18 +6,20 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.insights import load_insights  # noqa: E402
 from src.scoring import load_reference, score_answers  # noqa: E402
 
 st.set_page_config(
     page_title="Student Stress Check",
     page_icon="🌿",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -69,11 +71,6 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             font-family: 'Inter', sans-serif;
         }
 
-        section[data-testid="stSidebar"] {
-            background-color: #EFF5F1;
-            border-right: 1px solid #DCE6DF;
-        }
-
         [data-testid="stAppViewContainer"],
         [data-testid="stMain"],
         .stMainBlockContainer {
@@ -81,63 +78,24 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             z-index: 2;
         }
 
+        /* Hide default Streamlit header & sidebar toggle for a clean top bar */
         header[data-testid="stHeader"] {
             background: transparent;
         }
+        section[data-testid="stSidebar"] {
+            display: none;
+        }
 
-        .top-navbar {
-            background-color: #FFFFFF;
+        /* Centered Opening Sanctuary Card */
+        .opening-sanctuary {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F2F8F4 65%, #E7F3EC 100%);
             border: 1px solid #DCE6DF;
-            border-radius: 16px;
-            padding: 0.85rem 1.35rem;
-            margin-bottom: 1.15rem;
-            box-shadow: 0 2px 10px rgba(27, 42, 36, 0.03);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .brand-icon-circle {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background-color: #E9F5EE;
-            border: 1px solid #DCE6DF;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .academic-pill {
-            background-color: #E9F5EE;
-            color: #2D6A4F;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 2px 9px;
-            border-radius: 999px;
-            margin-left: 6px;
-        }
-
-        .landing-hero {
-            background: linear-gradient(135deg, #FFFFFF 0%, #F1F8F4 55%, #E4F2EA 100%);
-            border: 1px solid #DCE6DF;
-            border-radius: 22px;
-            padding: 2.5rem 2.75rem;
-            margin: 0.75rem 0 1.25rem 0;
-            box-shadow: 0 10px 28px rgba(27, 67, 50, 0.05);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 2rem;
+            border-radius: 26px;
+            padding: 2.75rem 2.25rem 2.35rem 2.25rem;
+            margin: 0.5rem auto 1.35rem auto;
+            max-width: 780px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(27, 67, 50, 0.05);
         }
 
         .hero-badge {
@@ -146,9 +104,10 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             color: #2D6A4F;
             font-size: 0.76rem;
             font-weight: 600;
-            padding: 5px 13px;
+            padding: 5px 14px;
             border-radius: 999px;
-            margin-bottom: 0.85rem;
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
         }
 
         .sage-card {
@@ -160,6 +119,14 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             box-shadow: 0 4px 14px rgba(27, 42, 36, 0.03);
         }
 
+        .kpi-card {
+            background-color: #FFFFFF;
+            border: 1px solid #DCE6DF;
+            border-radius: 16px;
+            padding: 1.15rem 1.3rem;
+            box-shadow: 0 3px 12px rgba(27, 42, 36, 0.03);
+        }
+
         .sage-callout {
             background-color: #E9F5EE;
             border-left: 4px solid #2D6A4F;
@@ -169,6 +136,7 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             color: #1B2A24;
         }
 
+        /* Tactile 1-5 Likert pills */
         div[data-testid="stPills"] button {
             background-color: #F6F9F7 !important;
             border: 1px solid #DCE6DF !important;
@@ -191,6 +159,7 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             box-shadow: 0 3px 10px rgba(45, 106, 79, 0.22);
         }
 
+        /* Primary forest-green buttons */
         div.stButton > button[kind="primary"] {
             background-color: #2D6A4F !important;
             border: 1px solid #2D6A4F !important;
@@ -205,11 +174,12 @@ def inject_botanical_ui(enable_particles: bool = True) -> None:
             border-color: #1B4332 !important;
         }
 
+        /* Secondary buttons */
         div.stButton > button[kind="secondary"] {
             background-color: #FFFFFF;
             border: 1px solid #DCE6DF;
             color: #1B2A24;
-            border-radius: 10px;
+            border-radius: 999px;
             font-weight: 500;
         }
         div.stButton > button[kind="secondary"]:hover {
@@ -331,6 +301,13 @@ AREA_META = {
     "social": ("Step 4 of 4 • Campus Connection & Mood", "Campus & Emotional Balance", "How peer relationships, faculty interactions, and overall mood feel on campus."),
 }
 
+AREA_LABELS = {
+    "exam_sleep": "Exams & Sleep",
+    "study_difficulty": "Academic Workload",
+    "financial": "Financial Well-Being",
+    "social": "Campus & Social",
+}
+
 GROUP_BADGE_STYLES = {
     "Lower": ("#E9F5EE", "#2D6A4F", "Low Stress Profile"),
     "Moderate": ("#FEF3C7", "#D97706", "Moderate Stress Profile"),
@@ -349,32 +326,40 @@ def get_reference() -> dict:
     return load_reference()
 
 
+@st.cache_data
+def get_insights() -> dict:
+    return load_insights()
+
+
 ref = get_reference()
+insights = get_insights()
 ITEM_KEYS = [f"q{i}" for i in range(1, 16)]
 TREE_URI = get_oak_tree_data_uri()
 
-# Session state for the 3-stage flow: "welcome" -> "wizard" -> "results"
-if "flow_stage" not in st.session_state:
-    st.session_state.flow_stage = "welcome"
+# Session state:
+# active_view: "welcome" | "wizard" | "results" | "insights" | "about"
+if "active_view" not in st.session_state:
+    st.session_state.active_view = "welcome"
 if "wizard_step" not in st.session_state:
     st.session_state.wizard_step = 0
 
 
-def start_checkin() -> None:
-    st.session_state.flow_stage = "wizard"
-    st.session_state.wizard_step = 0
+def go_to(view: str) -> None:
+    st.session_state.active_view = view
+    if view == "wizard":
+        st.session_state.wizard_step = 0
 
 
 def load_sample_and_view_results(group: str) -> None:
     for i, value in enumerate(ref["centroids"][group], start=1):
         st.session_state[f"q{i}"] = CHOICES[int(round(value)) - 1]
-    st.session_state.flow_stage = "results"
+    st.session_state.active_view = "results"
 
 
 def reset_all() -> None:
     for key in ITEM_KEYS:
         st.session_state[key] = None
-    st.session_state.flow_stage = "welcome"
+    st.session_state.active_view = "welcome"
     st.session_state.wizard_step = 0
 
 
@@ -430,45 +415,69 @@ def area_chart(result: dict) -> go.Figure:
     return fig
 
 
-# --- Top Brand Bar ---
-st.markdown(
-    f"""
-    <div class="top-navbar">
-        <div class="brand-wrap">
-            <div class="brand-icon-circle">
-                <img src="{TREE_URI}" style="width:32px; height:32px; object-fit:contain;" alt="Oak emblem"/>
+# ==============================================================================
+# TOP NAVIGATION HEADER (Left: Brand | Right: Check-In, Campus Insights, About)
+# ==============================================================================
+hdr_left, hdr_mid, hdr_nav1, hdr_nav2, hdr_nav3, hdr_part = st.columns([2.4, 1.0, 1.35, 1.25, 0.95, 1.05])
+
+with hdr_left:
+    st.markdown(
+        f"""
+        <div style="display:flex; align-items:center; gap:10px; padding-top:2px;">
+            <div style="width:38px; height:38px; border-radius:50%; background:#E9F5EE; border:1px solid #DCE6DF;
+                        display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                <img src="{TREE_URI}" style="width:30px; height:30px; object-fit:contain;" alt="Oak"/>
             </div>
             <div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1.05rem; color:#1B2A24;">
-                    Student Stress Check <span class="academic-pill">Rooted Clarity</span>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; color:#1B2A24; line-height:1.15;">
+                    Student Stress Check
                 </div>
-                <div style="font-size:0.78rem; color:#52665D;">
-                    University Psychometric &amp; Cohort Observatory
-                </div>
+                <div style="font-size:0.74rem; color:#52665D;">Rooted Clarity Observatory</div>
             </div>
         </div>
-        <div style="font-size:0.82rem; color:#52665D;">
-            Explore <strong>Campus Insights</strong> &amp; <strong>Methodology</strong> in the left sidebar
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+        """,
+        unsafe_allow_html=True,
+    )
 
-nav_c1, nav_c2, nav_c3 = st.columns([1.2, 4.6, 1.2])
-with nav_c1:
-    particles_on = st.toggle("🌿 Particles", value=True)
-with nav_c3:
-    if st.session_state.flow_stage != "welcome":
-        st.button("↺ Start Over", on_click=reset_all, use_container_width=True)
+with hdr_nav1:
+    is_check = st.session_state.active_view in ("welcome", "wizard", "results")
+    st.button(
+        "Begin Check-In",
+        type="primary" if is_check else "secondary",
+        on_click=go_to,
+        args=("wizard" if st.session_state.active_view == "welcome" else st.session_state.active_view,),
+        use_container_width=True,
+    )
+
+with hdr_nav2:
+    st.button(
+        "Campus Insights",
+        type="primary" if st.session_state.active_view == "insights" else "secondary",
+        on_click=go_to,
+        args=("insights",),
+        use_container_width=True,
+    )
+
+with hdr_nav3:
+    st.button(
+        "About",
+        type="primary" if st.session_state.active_view == "about" else "secondary",
+        on_click=go_to,
+        args=("about",),
+        use_container_width=True,
+    )
+
+with hdr_part:
+    particles_on = st.toggle("🌿 Leaves", value=True)
 
 inject_botanical_ui(enable_particles=particles_on)
+st.markdown("<hr style='border:none; border-top:1px solid #DCE6DF; margin:0.5rem 0 1.1rem 0;'>", unsafe_allow_html=True)
 
-# Build the 4 dimension steps (grouping remaining mood items into Step 4)
+# Group items into 4 steps
 dim_keys = list(ref["dimensions"].keys())
 step_groups = []
 assigned = set()
-for idx, d in enumerate(dim_keys):
+for d in dim_keys:
     nums = [int(q[1:]) for q in ref["dimensions"][d]]
     assigned.update(nums)
     step_groups.append((d, nums))
@@ -478,54 +487,51 @@ if leftover:
 
 
 # ==============================================================================
-# STAGE 1: CALM WELCOME & HOOK (ZERO CLUTTER)
+# VIEW 1: OPENING SCREEN (Tree on Top -> Hook Below -> Begin Check-In CTA)
 # ==============================================================================
-if st.session_state.flow_stage == "welcome":
+if st.session_state.active_view == "welcome":
     st.markdown(
         f"""
-        <div class="landing-hero">
-            <div style="max-width: 620px;">
+        <div class="opening-sanctuary">
+            <img src="{TREE_URI}" style="width:215px; height:auto; margin:0 auto; display:block;" alt="Oak Tree Logo"/>
+            <div>
                 <span class="hero-badge">🌿 2-Minute Guided Check-In &nbsp;•&nbsp; No Login Required</span>
-                <h1 style="margin:0 0 0.75rem 0; font-family:'Plus Jakarta Sans',sans-serif; font-size:2.35rem; line-height:1.2; color:#1B2A24;">
-                    Understand what’s weighing on your semester—and where you stand among your peers.
-                </h1>
-                <p style="margin:0 0 1.1rem 0; font-size:1.02rem; color:#52665D; line-height:1.65;">
-                    A quiet, structured reflection calibrated against <strong>{ref['n_respondents']} university student profiles</strong>.
-                    Answer 15 short statements across four academic wellness domains to uncover your stress pattern.
-                </p>
-                <div style="font-size:0.82rem; color:#2D6A4F; font-weight:500;">
-                    ✓ Private by design &nbsp;&nbsp;•&nbsp;&nbsp; ✓ Computed locally in memory &nbsp;&nbsp;•&nbsp;&nbsp; ✓ Academic research tool
-                </div>
             </div>
-            <div style="flex-shrink:0;">
-                <img src="{TREE_URI}" style="width:230px; height:auto; display:block;" alt="Oak Tree Illustration"/>
-            </div>
+            <h1 style="margin:0.25rem auto 0.75rem auto; max-width:620px; font-family:'Plus Jakarta Sans',sans-serif; font-size:2.15rem; line-height:1.25; color:#1B2A24;">
+                Understand what’s weighing on your semester—and where you stand among your peers.
+            </h1>
+            <p style="margin:0 auto 0.5rem auto; max-width:560px; font-size:1rem; color:#52665D; line-height:1.65;">
+                A quiet, structured reflection calibrated against <strong>{ref['n_respondents']} university student profiles</strong>.
+                Answer 15 short statements across four wellness domains—private by design, never saved.
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    cta_col1, cta_col2, _ = st.columns([1.4, 2.2, 1.4])
-    with cta_col1:
-        st.button("Begin Your 2-Minute Check-In →", type="primary", on_click=start_checkin, use_container_width=True)
+    _, cta_center, _ = st.columns([1.6, 1.8, 1.6])
+    with cta_center:
+        st.button("Begin Your 2-Minute Check-In →", type="primary", on_click=go_to, args=("wizard",), use_container_width=True)
 
-    st.markdown("<div style='height:1.25rem;'></div>", unsafe_allow_html=True)
-    st.markdown(
-        "<div style='font-size:0.86rem; color:#52665D; margin-bottom:0.5rem;'>"
-        "<strong>Curious how the results look first?</strong> Preview a typical student cluster profile:"
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    p1, p2, p3, _ = st.columns([1.2, 1.2, 1.2, 1.4])
-    p1.button("🌿 Low Stress Profile", on_click=load_sample_and_view_results, args=("Lower",), use_container_width=True)
-    p2.button("🍂 Moderate Profile", on_click=load_sample_and_view_results, args=("Moderate",), use_container_width=True)
-    p3.button("🌺 High Stress Profile", on_click=load_sample_and_view_results, args=("Higher",), use_container_width=True)
+    st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
+    _, sub_center, _ = st.columns([0.8, 3.4, 0.8])
+    with sub_center:
+        st.markdown(
+            "<div style='text-align:center; font-size:0.84rem; color:#52665D; margin-bottom:0.5rem;'>"
+            "Or preview how a typical student cluster looks right away:"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        p1, p2, p3 = st.columns(3)
+        p1.button("🌿 Low Stress Sample", on_click=load_sample_and_view_results, args=("Lower",), use_container_width=True)
+        p2.button("🍂 Moderate Sample", on_click=load_sample_and_view_results, args=("Moderate",), use_container_width=True)
+        p3.button("🌺 High Stress Sample", on_click=load_sample_and_view_results, args=("Higher",), use_container_width=True)
 
 
 # ==============================================================================
-# STAGE 2: GUIDED 4-STEP REFLECTION (ONE DIMENSION AT A TIME)
+# VIEW 2: GUIDED 4-STEP QUESTIONS
 # ==============================================================================
-elif st.session_state.flow_stage == "wizard":
+elif st.session_state.active_view == "wizard":
     cur_idx = st.session_state.wizard_step
     dim_key, q_numbers = step_groups[cur_idx]
     kicker, step_title, step_desc = AREA_META[dim_key]
@@ -535,7 +541,7 @@ elif st.session_state.flow_stage == "wizard":
 
     _, center_col, _ = st.columns([0.6, 2.8, 0.6])
     with center_col:
-        st.progress(answered_total / 15, text=f"Overall Progress: {answered_total} of 15 statements answered")
+        st.progress(answered_total / 15, text=f"Progress: {answered_total} of 15 statements answered")
         st.markdown(
             f"""
             <div class="sage-card" style="margin-top:0.5rem;">
@@ -566,14 +572,12 @@ elif st.session_state.flow_stage == "wizard":
 
         step_complete = all(st.session_state.get(f"q{n}") is not None for n in q_numbers)
         if not step_complete:
-            st.caption("Select an option for each statement above to continue.")
+            st.caption("Please select an option for each statement above to continue.")
 
-        b_back, _, b_next = st.columns([1, 1.5, 1.3])
+        b_back, _, b_next = st.columns([1.1, 1.4, 1.3])
         with b_back:
             if cur_idx == 0:
-                if st.button("← Back to Intro", use_container_width=True):
-                    st.session_state.flow_stage = "welcome"
-                    st.rerun()
+                st.button("← Back to Home", on_click=go_to, args=("welcome",), use_container_width=True)
             else:
                 if st.button("← Previous Section", use_container_width=True):
                     st.session_state.wizard_step -= 1
@@ -587,17 +591,17 @@ elif st.session_state.flow_stage == "wizard":
             else:
                 all_done = all(st.session_state.get(k) is not None for k in ITEM_KEYS)
                 if st.button("See My Stress Profile →", type="primary", disabled=not all_done, use_container_width=True):
-                    st.session_state.flow_stage = "results"
+                    st.session_state.active_view = "results"
                     st.rerun()
 
 
 # ==============================================================================
-# STAGE 3: PERSONAL PROFILE & COHORT COMPARISON
+# VIEW 3: PERSONAL STRESS PROFILE & COHORT COMPARISON
 # ==============================================================================
-elif st.session_state.flow_stage == "results":
+elif st.session_state.active_view == "results":
     answers = [st.session_state.get(k) for k in ITEM_KEYS]
     if any(a is None for a in answers):
-        st.session_state.flow_stage = "wizard"
+        st.session_state.active_view = "wizard"
         st.rerun()
 
     numeric_answers = [CHOICES.index(a) + 1 for a in answers]
@@ -652,15 +656,14 @@ elif st.session_state.flow_stage == "results":
             unsafe_allow_html=True,
         )
 
-        act1, act2 = st.columns(2)
+        act1, act2, act3 = st.columns(3)
         with act1:
-            if st.button("✎ Edit My Answers", use_container_width=True):
-                st.session_state.flow_stage = "wizard"
-                st.session_state.wizard_step = 0
-                st.rerun()
+            st.button("✎ Edit Answers", on_click=go_to, args=("wizard",), use_container_width=True)
         with act2:
+            st.button("📊 Campus Insights", on_click=go_to, args=("insights",), use_container_width=True)
+        with act3:
             st.download_button(
-                label="📥 Export Summary (.JSON)",
+                label="📥 Export JSON",
                 data=json.dumps(result, indent=2),
                 file_name="student_stress_summary.json",
                 mime="application/json",
@@ -682,4 +685,166 @@ elif st.session_state.flow_stage == "results":
                 f"- **{AREA_META[dim][1]}**: {level_words(p)} "
                 f"(`{direction} than ~{share}% of surveyed students`)"
             )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+
+# ==============================================================================
+# VIEW 4: CAMPUS INSIGHTS (Directly Accessible from Top-Right Nav)
+# ==============================================================================
+elif st.session_state.active_view == "insights":
+    n_total = ref["n_respondents"]
+    higher_pct = int(round((ref["group_sizes"]["Higher"] / n_total) * 100))
+    mod_pct = int(round((ref["group_sizes"]["Moderate"] / n_total) * 100))
+    low_pct = 100 - higher_pct - mod_pct
+
+    st.markdown(
+        f"""
+        <div class="sage-card" style="display:flex; align-items:center; justify-content:space-between; gap:1.5rem;">
+            <div>
+                <span class="hero-badge" style="margin-top:0;">📊 Cohort Observatory &nbsp;•&nbsp; N = {n_total} Students</span>
+                <h2 style="margin:0.2rem 0 0.35rem 0; font-family:'Plus Jakarta Sans',sans-serif; color:#1B2A24;">
+                    Campus Stress Insights
+                </h2>
+                <p style="margin:0; font-size:0.93rem; color:#52665D; line-height:1.6;">
+                    Aggregated patterns across {n_total} surveyed university students showing where academic pressure concentrates.
+                </p>
+            </div>
+            <img src="{TREE_URI}" style="width:120px; height:auto; flex-shrink:0;" alt="Oak"/>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.markdown(
+        f'<div class="kpi-card"><div style="font-size:0.74rem; font-weight:700; color:#52665D; text-transform:uppercase;">Sample Size</div>'
+        f'<div style="font-size:2rem; font-weight:700; color:#1B2A24; margin:4px 0;">{n_total}</div>'
+        f'<div style="font-size:0.82rem; color:#52665D;">Surveyed university students</div></div>',
+        unsafe_allow_html=True,
+    )
+    k2.markdown(
+        f'<div class="kpi-card"><div style="font-size:0.74rem; font-weight:700; color:#52665D; text-transform:uppercase;">Higher Stress Group</div>'
+        f'<div style="font-size:2rem; font-weight:700; color:#C84B31; margin:4px 0;">{higher_pct}%</div>'
+        f'<div style="font-size:0.82rem; color:#52665D;">Multi-domain stress elevation</div></div>',
+        unsafe_allow_html=True,
+    )
+    k3.markdown(
+        '<div class="kpi-card"><div style="font-size:0.74rem; font-weight:700; color:#52665D; text-transform:uppercase;">Top Stressor</div>'
+        '<div style="font-size:1.5rem; font-weight:700; color:#2D6A4F; margin:8px 0;">Exams &amp; Sleep</div>'
+        '<div style="font-size:0.82rem; color:#52665D;">Highest mean cohort score</div></div>',
+        unsafe_allow_html=True,
+    )
+    k4.markdown(
+        '<div class="kpi-card"><div style="font-size:0.74rem; font-weight:700; color:#52665D; text-transform:uppercase;">Cluster Model</div>'
+        '<div style="font-size:2rem; font-weight:700; color:#D97706; margin:4px 0;">k = 3</div>'
+        '<div style="font-size:0.82rem; color:#52665D;">Lower, Moderate &amp; Higher</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("<div style='height:0.85rem;'></div>", unsafe_allow_html=True)
+    col_a, col_b = st.columns(2, gap="large")
+
+    with col_a:
+        st.markdown('<div class="sage-card"><h4 style="margin-top:0; color:#1B4332;">Stress Group Distribution</h4>', unsafe_allow_html=True)
+        fig_dist = go.Figure()
+        for grp, pct, col in [
+            ("Lower Stress", low_pct, "#2D6A4F"),
+            ("Moderate Stress", mod_pct, "#D97706"),
+            ("Higher Stress", higher_pct, "#C84B31"),
+        ]:
+            fig_dist.add_bar(
+                y=["All Students"], x=[pct], name=grp, orientation="h", marker_color=col,
+                text=f"{grp.split()[0]} {pct}%", textposition="inside", textfont=dict(color="#FFFFFF", size=12),
+            )
+        fig_dist.update_layout(
+            barmode="stack", height=180, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#FFFFFF",
+            margin=dict(l=10, r=10, t=10, b=30), xaxis=dict(range=[0, 100], title="Percentage of Cohort (%)"),
+            legend=dict(orientation="h", y=-0.35),
+        )
+        st.plotly_chart(fig_dist, use_container_width=True)
+        st.markdown(
+            f'<div class="sage-callout" style="font-size:0.88rem;"><strong>Key Takeaway:</strong> Roughly <strong>{mod_pct + higher_pct}%</strong> of surveyed students belong to either the Moderate ({mod_pct}%) or Higher ({higher_pct}%) stress clusters.</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    with col_b:
+        st.markdown('<div class="sage-card"><h4 style="margin-top:0; color:#1B4332;">Cluster Centroids by Dimension</h4>', unsafe_allow_html=True)
+        dim_items = list(ref["dimensions"].items())
+        dim_names = [AREA_LABELS[d] for d, _ in dim_items]
+        fig_cent = go.Figure()
+        for grp, col in [("Lower", "#2D6A4F"), ("Moderate", "#D97706"), ("Higher", "#C84B31")]:
+            c_vals = ref["centroids"][grp]
+            means = [sum(c_vals[int(q[1:]) - 1] for q in q_list) / len(q_list) for _, q_list in dim_items]
+            fig_cent.add_bar(x=dim_names, y=means, name=f"{grp} Group", marker_color=col)
+
+        fig_cent.update_layout(
+            barmode="group", height=230, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#FFFFFF",
+            yaxis=dict(range=[1, 5], title="Mean Score (1–5)", gridcolor="#E5ECE8"),
+            margin=dict(l=10, r=10, t=10, b=30), legend=dict(orientation="h", y=-0.28),
+        )
+        st.plotly_chart(fig_cent, use_container_width=True)
+        st.markdown(
+            '<div class="sage-callout" style="font-size:0.88rem;"><strong>Key Takeaway:</strong> <em>Moderate</em> stress students show elevated exam and study strain while maintaining lower financial and social pressure.</div></div>',
+            unsafe_allow_html=True,
+        )
+
+
+# ==============================================================================
+# VIEW 5: ABOUT / METHODOLOGY & ETHICS (Directly Accessible from Top-Right Nav)
+# ==============================================================================
+elif st.session_state.active_view == "about":
+    _, center_col, _ = st.columns([0.5, 3.0, 0.5])
+    with center_col:
+        st.markdown(
+            f"""
+            <div class="sage-card" style="display:flex; align-items:center; justify-content:space-between; gap:1.5rem;">
+                <div>
+                    <span class="hero-badge" style="margin-top:0;">📘 Methodology &amp; Research Ethics</span>
+                    <h2 style="margin:0.2rem 0 0.35rem 0; font-family:'Plus Jakarta Sans',sans-serif; color:#1B2A24;">
+                        About Student Stress Check
+                    </h2>
+                    <p style="margin:0; font-size:0.93rem; color:#52665D; line-height:1.6;">
+                        How responses are scored, how cohort clusters are formed, and how your privacy is protected.
+                    </p>
+                </div>
+                <img src="{TREE_URI}" style="width:120px; height:auto; flex-shrink:0;" alt="Oak"/>
+            </div>
+
+            <div class="sage-card" style="line-height:1.65;">
+                <h4 style="margin-top:0; color:#1B4332;">1. Scoring &amp; Clustering Methodology</h4>
+                <p>
+                    Each of the 15 statements is rated from <strong>1 (Never)</strong> to <strong>5 (Always)</strong>.
+                    Your 15-item response vector is compared via Euclidean distance against three K-Means cluster
+                    centroids (<strong>Lower</strong>, <strong>Moderate</strong>, and <strong>Higher</strong>) validated
+                    across <strong>{ref['n_respondents']} university students</strong>.
+                </p>
+                <div class="sage-callout" style="font-size:0.88rem;">
+                    <strong>Dataset Source:</strong> Hussen, F. M., Ibrahim, H. M., &amp; Nafea, A. A. (2026).
+                    <em>Student Psychological Stress Survey Dataset (University of Anbar, Iraq)</em>, Version 2. Mendeley Data.
+                    <a href="https://doi.org/10.17632/428whwsk6c.2" target="_blank">DOI: 10.17632/428whwsk6c.2</a>
+                </div>
+            </div>
+
+            <div class="sage-card" style="line-height:1.65;">
+                <h4 style="margin-top:0; color:#1B4332;">2. Privacy &amp; Clinical Boundaries</h4>
+                <ul>
+                    <li><strong>Zero Data Storage:</strong> All calculations run transiently in memory. Nothing is saved or sent to any server.</li>
+                    <li><strong>Non-Diagnostic Tool:</strong> Results reflect statistical similarity to a university survey sample and are not a medical or psychological diagnosis.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown('<div class="sage-card"><h4 style="margin-top:0; color:#1B4332;">3. Psychometric Variable Dictionary</h4>', unsafe_allow_html=True)
+        dict_df = pd.DataFrame(
+            [
+                {"Dimension": "Exams & Sleep", "Items": "Q1, Q2, Q15", "Construct Measured": "Exam anxiety and academic sleep-onset disturbance"},
+                {"Dimension": "Academic Workload", "Items": "Q3, Q4, Q7, Q8", "Construct Measured": "Lecture focus, curriculum difficulty, and project overload"},
+                {"Dimension": "Financial Well-Being", "Items": "Q9, Q10", "Construct Measured": "Psychological and academic impact of tuition/living costs"},
+                {"Dimension": "Campus & Social", "Items": "Q11, Q12, Q13", "Construct Measured": "Peer isolation, friendship building, and faculty stress"},
+                {"Dimension": "Mood Regulation", "Items": "Q5, Q6, Q14", "Construct Measured": "Irritability, exam-period mood shifts, and motivation"},
+            ]
+        )
+        st.dataframe(dict_df, use_container_width=True, hide_index=True)
         st.markdown("</div>", unsafe_allow_html=True)
